@@ -21,16 +21,35 @@ from mainApp import tenancy
 
 
 # ---------------------------------------------------------------------------
-# Many schools share one calendar of academic years and terms, so only
-# Muzadi (SUPER_ADMIN) may change years and terms. Holidays and events belong
+# Each school keeps its own academic years and terms: the School Admin creates
+# and edits them (Muzadi can do it for any school). Holidays and events belong
 # to one school (or to every school when "school" is empty = national holiday).
 # ---------------------------------------------------------------------------
-class PlatformOnlyMixin(UserPassesTestMixin):
+CALENDAR_ADMIN_ROLES = ("SUPER_ADMIN", "ADMIN")
+
+
+def _can_manage_calendar(user):
+    return tenancy.is_platform_user(user) or tenancy.user_role(user) in CALENDAR_ADMIN_ROLES
+
+
+def _owns(request, year):
+    """May this user change this academic year? (Old shared years: only Muzadi.)"""
+    if _is_platform(request):
+        return True
+    school = _own_school(request)
+    return school is not None and year is not None and year.school_id == school.pk
+
+
+class CalendarAdminMixin(UserPassesTestMixin):
     raise_exception = True
-    permission_denied_message = "Academic years and terms are shared by all schools. Ask Muzadi Technologies to change them."
+    permission_denied_message = "Only the School Admin can change academic years and terms."
 
     def test_func(self):
-        return tenancy.is_platform_user(self.request.user)
+        return _can_manage_calendar(self.request.user)
+
+
+# Old name kept for imports elsewhere.
+PlatformOnlyMixin = CalendarAdminMixin
 
 
 def _is_platform(request):
@@ -81,21 +100,83 @@ class AcademicYearListView(LoginRequiredMixin, ListView):
     context_object_name = 'academic_years'
 
     def get_queryset(self):
-        return AcademicYear.objects.all().order_by('-start_date')
+        qs = AcademicYear.objects.select_related('school').prefetch_related('terms')
+        school = _own_school(self.request)
+        if school is not None:
+            qs = qs.filter(school=school)
+        return qs.order_by('-start_date', '-year')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['can_manage'] = _can_manage_calendar(self.request.user)
+        context['on_platform'] = _own_school(self.request) is None and _is_platform(self.request)
+        return context
 
 
-class AcademicYearCreateView(LoginRequiredMixin, PlatformOnlyMixin, CreateView):
+class _YearFormMixin:
     model = AcademicYear
     template_name = 'dashboard/calendar/academic_year_form.html'
-    fields = ['year', 'start_date', 'end_date', 'is_active']
     success_url = reverse_lazy('academic_year_list')
 
+    def get_form_class(self):
+        from mainApp.forms.calendar_forms import AcademicYearForm
+        return AcademicYearForm
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['school'] = _own_school(self.request)
+        return kwargs
+
+
+class AcademicYearCreateView(LoginRequiredMixin, CalendarAdminMixin, _YearFormMixin, CreateView):
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and _own_school(request) is None and not _is_platform(request):
+            messages.error(request, "Your account is not linked to a school.")
+            return redirect('academic_year_list')
+        return super().dispatch(request, *args, **kwargs)
+
     def form_valid(self, form):
-        messages.success(self.request, 'Academic year created successfully.')
+        from mainApp.calendar_services import create_default_terms
+        response = super().form_valid(form)
+        if form.cleaned_data.get('create_terms'):
+            terms = create_default_terms(self.object)
+            if terms:
+                messages.success(self.request, f'Academic year {self.object.year} created with Term 1, Term 2 and Term 3. '
+                                               'Check the term dates and change them if your school\'s dates differ.')
+                return redirect(f"{reverse_lazy('academic_calendar')}?year={self.object.pk}")
+        messages.success(self.request, f'Academic year {self.object.year} created.')
+        return response
+
+
+class AcademicYearUpdateView(LoginRequiredMixin, CalendarAdminMixin, _YearFormMixin, UpdateView):
+    def get_queryset(self):
+        qs = AcademicYear.objects.all()
+        if not _is_platform(self.request):
+            qs = qs.filter(school=_own_school(self.request))
+        return qs
+
+    def form_valid(self, form):
+        messages.success(self.request, f'Academic year {form.instance.year} updated.')
         return super().form_valid(form)
 
 
-class TermCreateView(LoginRequiredMixin, PlatformOnlyMixin, CreateView):
+class _OwnTermsMixin:
+    """Terms of the school's own years only (old shared years: Muzadi only)."""
+
+    def get_queryset(self):
+        qs = Term.objects.select_related('academic_year')
+        if not _is_platform(self.request):
+            qs = qs.filter(academic_year__school=_own_school(self.request))
+        return qs
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        if 'academic_year' in form.fields and not _is_platform(self.request):
+            form.fields['academic_year'].queryset = AcademicYear.objects.filter(school=_own_school(self.request))
+        return form
+
+
+class TermCreateView(LoginRequiredMixin, CalendarAdminMixin, _OwnTermsMixin, CreateView):
     model = Term
     template_name = 'dashboard/calendar/term_form.html'
     fields = [
@@ -106,10 +187,17 @@ class TermCreateView(LoginRequiredMixin, PlatformOnlyMixin, CreateView):
     ]
     success_url = reverse_lazy('academic_calendar')
 
+    def get_initial(self):
+        initial = super().get_initial()
+        year_id = self.request.GET.get('year')
+        if year_id and str(year_id).isdigit():
+            initial['academic_year'] = int(year_id)
+        return initial
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['academic_years'] = AcademicYear.objects.filter(is_active=True)
-        context['active_terms'] = Term.objects.select_related('academic_year').order_by('-academic_year__start_date', 'order')[:10]
+        context['academic_years'] = self.get_form().fields['academic_year'].queryset.order_by('-start_date')
+        context['active_terms'] = self.get_queryset().order_by('-academic_year__start_date', 'order')[:10]
         return context
 
 
@@ -157,15 +245,21 @@ class AcademicCalendarView(LoginRequiredMixin, View):
     template_name = 'dashboard/calendar/calendar.html'
 
     def get(self, request):
-        auto_set_current_term()
+        from mainApp.academic_period import school_current_year
+
+        own = _own_school(request)
+        auto_set_current_term(own)
 
         academic_years = AcademicYear.objects.all().order_by('-start_date')
+        if own is not None:
+            academic_years = academic_years.filter(Q(school=own) | Q(school__isnull=True))
         year_id = request.GET.get('year')
 
         if year_id:
-            current_year = get_object_or_404(AcademicYear, id=year_id)
+            current_year = get_object_or_404(academic_years, id=year_id)
         else:
-            current_year = AcademicYear.objects.filter(is_active=True).first() or AcademicYear.objects.first()
+            current_year = school_current_year(own) if own is not None else (
+                AcademicYear.objects.filter(is_active=True).first() or AcademicYear.objects.first())
 
         context = {
             'academic_years': academic_years,
@@ -431,55 +525,70 @@ class CalendarEventsView(LoginRequiredMixin, View):
         return JsonResponse(events, safe=False)
 
 
-class SetCurrentTermView(LoginRequiredMixin, PlatformOnlyMixin, View):
+class SetCurrentTermView(LoginRequiredMixin, CalendarAdminMixin, View):
     def post(self, request):
         term_id = request.POST.get('term_id')
-        if not term_id:
+        if not term_id or not str(term_id).isdigit():
             messages.error(request, 'Invalid request')
             return redirect('academic_calendar')
 
-        term = get_object_or_404(Term, id=term_id)
-        Term.objects.filter(academic_year=term.academic_year, is_current=True).exclude(pk=term.pk).update(is_current=False)
+        term = get_object_or_404(Term.objects.select_related('academic_year'), id=term_id)
+        if not _owns(request, term.academic_year):
+            messages.error(request, 'You can only change your own school\'s terms.')
+            return redirect('academic_calendar')
         term.is_current = True
-        term.save()
+        term.save()   # unmarks the school's other terms and updates the school's current term
 
-        messages.success(request, f'{term.name} is now the current term')
-        return redirect('academic_calendar')
+        messages.success(request, f'{term.name} {term.academic_year.year} is now the current term')
+        return redirect(f"{reverse_lazy('academic_calendar')}?year={term.academic_year_id}")
 
 
-class SetActiveAcademicYearView(LoginRequiredMixin, PlatformOnlyMixin, View):
+class SetActiveAcademicYearView(LoginRequiredMixin, CalendarAdminMixin, View):
     def post(self, request):
         year_id = request.POST.get('year_id')
-        try:
-            year = AcademicYear.objects.get(id=year_id)
-            year.is_active = True
-            year.save()
-            return JsonResponse({'success': True, 'message': f'{year.year} is now active'})
-        except AcademicYear.DoesNotExist:
+        year = AcademicYear.objects.filter(id=year_id).first() if str(year_id or '').isdigit() else None
+        if year is None or not _owns(request, year):
             return JsonResponse({'success': False, 'error': 'Academic year not found'})
+        year.is_active = True
+        year.save()   # one active year per school; the school's current year follows
+        return JsonResponse({'success': True, 'message': f'{year.year} is now active'})
 
 
-class AcademicYearDeleteView(LoginRequiredMixin, PlatformOnlyMixin, DeleteView):
+class AcademicYearDeleteView(LoginRequiredMixin, CalendarAdminMixin, DeleteView):
     model = AcademicYear
     success_url = reverse_lazy('academic_year_list')
 
-    def delete(self, request, *args, **kwargs):
-        self.object = self.get_object()
+    def get_queryset(self):
+        qs = AcademicYear.objects.all()
+        if not _is_platform(self.request):
+            qs = qs.filter(school=_own_school(self.request))
+        return qs
+
+    def form_valid(self, form):
+        from django.db.models import ProtectedError
         year = self.object.year
-        self.object.delete()
-        messages.success(request, f'Academic year {year} deleted successfully')
+        try:
+            self.object.delete()
+        except ProtectedError:
+            messages.error(self.request, f'{year} already has fees, marks or report cards, so it can\'t be deleted.')
+            return HttpResponseRedirect(self.success_url)
+        messages.success(self.request, f'Academic year {year} deleted.')
         return HttpResponseRedirect(self.success_url)
 
 
-def auto_set_current_term():
+def auto_set_current_term(school=None):
+    """Mark the term running today as current, inside the school's active year."""
+    from mainApp.academic_period import school_current_year
+
+    if school is None:
+        return None
     today = timezone.now().date()
-    active_year = AcademicYear.objects.filter(is_active=True).first()
-    if not active_year:
+    active_year = school_current_year(school)
+    if not active_year or active_year.school_id != school.pk:
         return None
 
     current_term = active_year.terms.filter(start_date__lte=today, end_date__gte=today).first()
     if current_term and not current_term.is_current:
-        active_year.terms.filter(is_current=True).update(is_current=False)
         current_term.is_current = True
         current_term.save()
 
@@ -488,11 +597,18 @@ def auto_set_current_term():
 
 class ExportCalendarPDFView(LoginRequiredMixin, View):
     def get(self, request):
+        from mainApp.academic_period import school_current_year
+
+        own = _own_school(request)
+        years = AcademicYear.objects.all()
+        if own is not None:
+            years = years.filter(Q(school=own) | Q(school__isnull=True))
         year_id = request.GET.get('year')
         if year_id:
-            current_year = get_object_or_404(AcademicYear, id=year_id)
+            current_year = get_object_or_404(years, id=year_id)
         else:
-            current_year = AcademicYear.objects.filter(is_active=True).first() or AcademicYear.objects.first()
+            current_year = school_current_year(own) if own is not None else (
+                AcademicYear.objects.filter(is_active=True).first() or AcademicYear.objects.first())
 
         if not current_year:
             messages.error(request, "No academic year found.")
@@ -550,7 +666,7 @@ class ExportCalendarPDFView(LoginRequiredMixin, View):
         return response
 
 
-class TermUpdateView(LoginRequiredMixin, PlatformOnlyMixin, UpdateView):
+class TermUpdateView(LoginRequiredMixin, CalendarAdminMixin, _OwnTermsMixin, UpdateView):
     model = Term
     template_name = 'dashboard/calendar/term_form.html'
     fields = [
@@ -563,8 +679,8 @@ class TermUpdateView(LoginRequiredMixin, PlatformOnlyMixin, UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['academic_years'] = AcademicYear.objects.filter(is_active=True).order_by('-start_date')
-        context['active_terms'] = Term.objects.select_related('academic_year').order_by('-academic_year__start_date', 'order')[:10]
+        context['academic_years'] = context['form'].fields['academic_year'].queryset.order_by('-start_date')
+        context['active_terms'] = self.get_queryset().order_by('-academic_year__start_date', 'order')[:10]
         return context
 
     def form_valid(self, form):
@@ -572,15 +688,19 @@ class TermUpdateView(LoginRequiredMixin, PlatformOnlyMixin, UpdateView):
         return super().form_valid(form)
 
 
-class TermDeleteView(LoginRequiredMixin, PlatformOnlyMixin, DeleteView):
+class TermDeleteView(LoginRequiredMixin, CalendarAdminMixin, _OwnTermsMixin, DeleteView):
     model = Term
     success_url = reverse_lazy('academic_calendar')
 
-    def delete(self, request, *args, **kwargs):
-        self.object = self.get_object()
+    def form_valid(self, form):
+        from django.db.models import ProtectedError
         term_name = self.object.name
-        self.object.delete()
-        messages.success(request, f'Term "{term_name}" deleted successfully.')
+        try:
+            self.object.delete()
+        except ProtectedError:
+            messages.error(self.request, f'{term_name} already has fees, marks or report cards, so it can\'t be deleted.')
+            return HttpResponseRedirect(self.success_url)
+        messages.success(self.request, f'Term "{term_name}" deleted.')
         return HttpResponseRedirect(self.success_url)
 
 

@@ -9,7 +9,7 @@ same student therefore run one after the other, never at the same time.
 import logging
 from collections import defaultdict
 from datetime import timedelta
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -73,12 +73,14 @@ def _save_charge(charge):
 def resolve_term_for_date(school, day=None):
     """The term a date falls in; else the school's current term; else the latest term that has started."""
     day = day or timezone.localdate()
-    term = Term.objects.filter(start_date__lte=day, end_date__gte=day).select_related("academic_year").first()
+    terms = Term.objects.for_school(school) if school is not None else Term.objects.all()
+    term = terms.filter(start_date__lte=day, end_date__gte=day).select_related("academic_year") \
+        .order_by(F("academic_year__school_id").desc(nulls_last=True)).first()
     if term:
         return term
     if getattr(school, "current_term_id", None):
         return school.current_term
-    return (Term.objects.filter(start_date__lte=day).select_related("academic_year")
+    return (terms.filter(start_date__lte=day).select_related("academic_year")
             .order_by("-start_date").first())
 
 
@@ -459,6 +461,106 @@ def waive_outstanding_for_term(student, term, user, reason):
     _audit("UPDATE", student, user=user, new_values={"action": "WAIVE_FROM_TERM", "term": str(term),
                                                       "total": total, "charges": count, "reason": reason})
     return {"count": count, "total": total}
+
+
+# ======================================================== bulk discount ==
+
+BULK_DISCOUNT_PERCENT = "PERCENT"
+BULK_DISCOUNT_FIXED = "FIXED"
+
+
+def bulk_discount_amount(charge, mode, value):
+    """
+    The discount one charge would get. PERCENT is a percentage of the fee as billed
+    (charge.amount), rounded to whole shillings; FIXED is the same amount for everyone.
+    Never more than what is still unpaid on that fee.
+    """
+    value = Decimal(str(value or 0))
+    if mode == BULK_DISCOUNT_PERCENT:
+        wanted = (charge.amount * value / Decimal("100")).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+    else:
+        wanted = value
+    balance = max(charge.balance, ZERO)
+    return min(wanted, balance), wanted > balance
+
+
+def bulk_discount_candidates(*, school, term, fee_category, class_ref, stream=None, mode, value):
+    """
+    One row per active student in the class (or stream) who has this fee in this term.
+    Nothing is saved. Each row says what the discount would be and whether it can be applied.
+    """
+    students = Student.objects.filter(
+        school=school, is_active=True, academic_status="ACTIVE", current_class=class_ref)
+    if stream:
+        students = students.filter(stream=stream)
+
+    charges = (StudentFeeCharge.objects
+               .filter(school=school, term=term, fee_category=fee_category, student__in=students)
+               .select_related("student", "student__stream")
+               .order_by("student__admission_number", "student__first_name", "student__last_name", "id"))
+
+    discounted = set(StudentFeeAdjustment.objects.filter(
+        charge__in=charges, adjustment_type="DISCOUNT", status__in=("APPROVED", "PENDING"),
+    ).values_list("charge_id", flat=True))
+
+    rows = []
+    for charge in charges:
+        amount, capped = bulk_discount_amount(charge, mode, value)
+        if charge.balance <= 0:
+            note, can_apply = "Already fully paid or waived", False
+        elif amount <= 0:
+            note, can_apply = "Discount works out to zero", False
+        elif capped:
+            note, can_apply = f"Limited to the unpaid balance (UGX {charge.balance:,.0f})", True
+        else:
+            note, can_apply = "", True
+        rows.append({
+            "charge": charge,
+            "student": charge.student,
+            "discount": amount,
+            "new_balance": charge.balance - amount if can_apply else charge.balance,
+            "can_apply": can_apply,
+            "already_discounted": charge.pk in discounted,
+            # tick by default only when it can apply and the student has no discount on this fee yet
+            "selected": can_apply and charge.pk not in discounted,
+            "note": note,
+        })
+    return rows
+
+
+def apply_bulk_discount(*, school, charge_ids, mode, value, reason, user):
+    """
+    Give a discount on each chosen charge. Each student is handled on their own
+    (request_adjustment locks that student), so one problem never undoes the others.
+    Follows the same rules as a single discount: bursars above the school's limit
+    send the discount for approval.
+    """
+    reason = (reason or "").strip()
+    if not reason:
+        raise FeePaymentError("Give a reason for the discount (e.g. 'Staff child 2026').")
+
+    charges = (StudentFeeCharge.objects.filter(school=school, pk__in=list(charge_ids))
+               .select_related("student").order_by("student__admission_number", "id"))
+    result = {"applied": 0, "pending": 0, "skipped": 0, "total": ZERO, "errors": []}
+    for charge in charges:
+        amount, _capped = bulk_discount_amount(charge, mode, value)
+        if amount <= 0:
+            result["skipped"] += 1
+            continue
+        try:
+            adj = request_adjustment(charge, "DISCOUNT", amount, reason, user)
+        except FeePaymentError as exc:
+            result["skipped"] += 1
+            result["errors"].append(f"{charge.student}: {' '.join(exc.messages)}")
+            continue
+        result["total"] += amount
+        result["pending" if adj.status == "PENDING" else "applied"] += 1
+
+    _audit("CREATE", None, user=user, model_name="StudentFeeAdjustment",
+           object_repr=f"Bulk discount: {reason}"[:200], new_values={
+        "action": "BULK_DISCOUNT", "mode": mode, "value": value, "reason": reason,
+        "applied": result["applied"], "pending": result["pending"], "total": result["total"]})
+    return result
 
 
 # ======================================================= charge creation ==

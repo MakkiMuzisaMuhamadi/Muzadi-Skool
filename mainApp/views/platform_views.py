@@ -67,11 +67,12 @@ def platform_school_new(request):
             admin_last_name=d["admin_last_name"], admin_email=d["admin_email"], admin_phone=d["admin_phone"],
             plan=d["plan"], trial_days=d["trial_days"], free_sms_units=d["free_sms_units"],
             contact_phone=d["contact_phone"], contact_email=d["contact_email"], address=d["address"],
-            created_by=request.user,
+            created_by=request.user, standard_classes=d.get("standard_classes", False),
         )
         return render(request, "platform/school_created.html", {
             "title": "School created", "school": school, "admin_user": user, "password": password,
             "url": tenancy.school_url(school, "/"),
+            "classes_created": getattr(school, "standard_classes_created", []),
         })
     return render(request, "platform/school_new.html", {
         "title": "New school", "form": form, "base_domain": tenancy.base_domain(),

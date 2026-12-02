@@ -272,11 +272,17 @@ class SetupChecklistTests(TestCase):
 
 
 class SharedCalendarTests(TestCase):
-    def test_school_admin_cannot_change_shared_years(self):
+    def test_school_admin_manages_own_years_but_not_shared_ones(self):
+        # Academic years now belong to each school (Dec 2026). Old shared years stay read-only.
         ctx = make_school()
         self.client.force_login(make_user("cal_admin", "ADMIN", ctx["school"], email="ca@example.com"))
+        self.assertEqual(self.client.get(reverse("academic_year_add")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("term_add")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("academic_year_edit", args=[ctx["year"].pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("term_edit", args=[ctx["term"].pk])).status_code, 404)
+        teacher = make_user("cal_teacher", "TEACHER", ctx["school"], email="ct@example.com")
+        self.client.force_login(teacher)
         self.assertEqual(self.client.get(reverse("academic_year_add")).status_code, 403)
-        self.assertEqual(self.client.get(reverse("term_add")).status_code, 403)
 
 
 class ProtectedMediaTests(TestCase):

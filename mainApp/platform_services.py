@@ -20,10 +20,13 @@ from django.utils import timezone
 @transaction.atomic
 def create_school(*, name, short_name, subdomain, levels, admin_username, admin_first_name="",
                   admin_last_name="", admin_email="", admin_phone="", plan="PREMIUM", trial_days=30,
-                  free_sms_units=0, contact_phone="", contact_email="", address="", created_by=None):
+                  free_sms_units=0, contact_phone="", contact_email="", address="", created_by=None,
+                  standard_classes=True):
     """
-    Creates the school, its subscription (free trial), messaging account and its
-    first School Admin. Returns (school, admin_user, starting_password).
+    Creates the school, its subscription (free trial), messaging account, its
+    first School Admin and (with ``standard_classes``) the standard classes of its
+    levels (P.1-P.7, S.1-S.4, S.5-S.6). Returns (school, admin_user, starting_password);
+    the classes made are on ``school.standard_classes_created``.
     """
     from mainApp import accounts, messaging_wallet
     from mainApp.models.models import Profile, School
@@ -35,6 +38,15 @@ def create_school(*, name, short_name, subdomain, levels, admin_username, admin_
     )
     school.save()
     school.level.set(levels)
+
+    # Its own academic year (this year, or next year in December) with Term 1-3.
+    from mainApp.calendar_services import ensure_academic_year
+    ensure_academic_year(school)
+
+    school.standard_classes_created = []
+    if standard_classes:
+        from mainApp.class_services import ensure_standard_classes
+        school.standard_classes_created = ensure_standard_classes(school).created
 
     from mainApp.platform_signals import ensure_platform_rows
     ensure_platform_rows(school.pk)

@@ -6,7 +6,7 @@ instead, so small schools on a single server still work (just slower for big fil
 """
 import logging
 
-from celery import shared_task
+from celery import current_app, shared_task
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.utils import timezone
@@ -62,11 +62,32 @@ def import_student_batch_task(self, batch_id, user_id=None):
         _fail(batch_id, f"Import stopped: {exc}. Rows already imported are kept; you can run the import again.")
 
 
+def _worker_listening(task):
+    """True if at least one live Celery worker consumes the queue this task goes to.
+
+    Without this check, a task queued while Redis is up but no worker is running
+    (or the worker only listens on "reports") sits in Redis forever and the page
+    shows "Reading file... 0 of 0 rows" with no progress.
+    """
+    conf = current_app.conf
+    queue = (conf.task_routes or {}).get(task.name, {}).get("queue") or conf.task_default_queue or "celery"
+    try:
+        replies = current_app.control.inspect(timeout=1.0).active_queues() or {}
+    except Exception:
+        return False
+    return any(q.get("name") == queue for queues in replies.values() for q in (queues or []))
+
+
 def dispatch(task, *args):
     """Queue ``task`` after the current transaction commits; fall back to running it now."""
     StudentBulkUploadBatch.objects.filter(pk=args[0]).update(task_id="", started_at=timezone.now())
 
     def run():
+        if not _worker_listening(task):
+            logger.warning("No Celery worker on the queue for %s%s; running synchronously.", task.name, args)
+            StudentBulkUploadBatch.objects.filter(pk=args[0]).update(task_id=MANUAL_RUN)
+            task.apply(args=args, task_id=MANUAL_RUN)
+            return
         try:
             result = task.delay(*args)
             StudentBulkUploadBatch.objects.filter(pk=args[0], task_id="").update(task_id=result.id or "")

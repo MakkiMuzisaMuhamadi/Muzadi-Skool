@@ -74,7 +74,7 @@ def index(request):
         total_classes = school.class_set.count()
 
         level_ids = list(school.level.values_list("id", flat=True))
-        total_subjects = Subject.objects.filter(level_id__in=level_ids).count()
+        total_subjects = Subject.objects.offered(school).filter(level_id__in=level_ids).count()
 
         male = qs_students.filter(gender="M").count()
         female = qs_students.filter(gender="F").count()
@@ -360,11 +360,14 @@ def class_list(request):
     for level in levels:
         classes_by_level[level] = classes.filter(level=level)
     
+    from mainApp.class_services import missing_standard_classes
     context = {
         'classes': classes,
         'classes_by_level': classes_by_level,
         'levels': levels,
         'active_tab': 'classes',
+        'missing_standard': missing_standard_classes(profile.school),
+        'can_add_standard': profile.role in ('SUPER_ADMIN', 'ADMIN'),
     }
     return render(request, 'dashboard/class_list.html', context)
 @login_required

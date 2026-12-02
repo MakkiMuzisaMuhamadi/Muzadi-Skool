@@ -255,6 +255,13 @@
               </a>
               {% endif %}
 
+              {% if role == 'SUPER_ADMIN' or role == 'ADMIN' %}{% if request.user.profile.school %}
+              <a class="dropdown-item" href="{% url 'school_settings' %}">
+                <i class="fas fa-school text-primary"></i>
+                School Settings
+              </a>
+              {% endif %}{% endif %}
+
                {% if role == 'SUPER_ADMIN' or role == 'ADMIN' %}
               <a class="dropdown-item" href="{% url 'user_management' %}">
                 <i class="fas fa-users-cog text-primary"></i>
@@ -602,6 +609,12 @@
                 <li class="nav-item">
                   <a class="nav-link" href="{% url 'subject_list' %}">
                     <i class="fas fa-list mr-1"></i> View Subjects
+                  </a>
+                </li>
+
+                <li class="nav-item">
+                  <a class="nav-link" href="{% url 'subject_import' %}">
+                    <i class="fas fa-file-import mr-1"></i> Import Subjects
                   </a>
                 </li>
 
@@ -955,6 +968,12 @@
                 <a class="nav-link" href="{% url 'bulk_manual_charge_create' %}">
                   <i class="fas fa-users menu-icon"></i>
                   Bulk Class/Stream Charge
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'fee_bulk_discount' %}">
+                  <i class="fas fa-percent menu-icon"></i>
+                  Bulk Discount
                 </a>
               </li>
               {% if request.user|has_role:"SUPER_ADMIN,ADMIN" %}
@@ -1525,6 +1544,7 @@
       <div class="main-panel">
         <div class="content-wrapper">
 
+          {% include "platform/_demo_banner.html" %}
           {% include "platform/_banners.html" %}
           {% include "platform/_prereqs.html" %}
 

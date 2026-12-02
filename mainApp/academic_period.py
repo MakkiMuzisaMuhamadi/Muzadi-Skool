@@ -5,8 +5,8 @@ The school's own setting (School.academic_year / School.current_term) always win
 Example: the calendar says 2026, but a school has already moved to 2027 in its
 settings -> every page should open on 2027 for that school.
 
-Only when the school has not set anything do we fall back to the shared calendar
-(the active AcademicYear, the Term marked current, or the term running today).
+Only when the school has not set anything do we fall back to the school's own
+calendar (its active AcademicYear, the Term marked current, or the term running today).
 """
 from datetime import date
 
@@ -20,8 +20,9 @@ def school_current_year(school):
             return school.academic_year
         if getattr(school, "current_term_id", None):
             return school.current_term.academic_year
-    return (AcademicYear.objects.filter(is_active=True).order_by("-start_date").first()
-            or AcademicYear.objects.order_by("-start_date").first())
+    qs = AcademicYear.objects.for_school(school) if school is not None else AcademicYear.objects.all()
+    return (qs.filter(is_active=True).order_by("-start_date").first()
+            or qs.order_by("-start_date").first())
 
 
 def current_term_for_year(school, year):
@@ -112,7 +113,7 @@ def year_queryset(school, only_active=True):
     from django.db.models import Q
 
     year = school_current_year(school)
-    qs = AcademicYear.objects.all()
+    qs = AcademicYear.objects.for_school(school) if school is not None else AcademicYear.objects.all()
     if only_active:
         cond = Q(is_active=True)
         if year is not None:

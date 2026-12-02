@@ -7,9 +7,6 @@
     <small class="text-muted">Bring in a class list or the whole school's register from Excel.</small>
   </div>
   <div class="mt-2 mt-md-0">
-    <a href="{% url 'student_bulk_template_download' %}" class="btn btn-outline-primary btn-sm">
-      <i class="fas fa-download mr-1"></i> Download template
-    </a>
     <a href="{% url 'student_bulk_batches' %}" class="btn btn-outline-success btn-sm">
       <i class="fas fa-history mr-1"></i> Previous imports
     </a>
@@ -39,12 +36,40 @@
         </div>
 
         <hr>
-        <h5 class="mb-1"><i class="fas fa-school mr-2"></i>Class placement</h5>
-        <p class="text-muted small mb-3">
-          If your file has a class column, leave the class blank: each learner goes to the class in their row.
-          If the file is one class, choose it here.
-        </p>
-        <div class="form-row">
+        <h5 class="mb-1"><i class="fas fa-school mr-2"></i>{{ form.placement_mode.label }}</h5>
+        <p class="text-muted small mb-3">Decide this first. It controls which template to use and which classes learners go into.</p>
+        {% for e in form.placement_mode.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        <div class="mb-3" id="placement-choices">
+          {% for radio in form.placement_mode %}
+          <div class="custom-control custom-radio mb-2">
+            <input type="radio" class="custom-control-input" name="{{ radio.data.name }}" id="{{ radio.id_for_label }}"
+                   value="{{ radio.data.value }}" {% if radio.data.selected %}checked{% endif %}>
+            <label class="custom-control-label" for="{{ radio.id_for_label }}">
+              <strong>{{ radio.choice_label }}</strong>
+              {% if radio.data.value == "ONE_CLASS" %}
+              <small class="text-muted d-block">For one class list. Pick the class below; a class column in the file is ignored (rows that disagree are flagged).</small>
+              {% else %}
+              <small class="text-muted d-block">For a whole-school or multi-class register. Every row needs a class (and stream, if the class has streams).</small>
+              {% endif %}
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div id="from-file-box" class="alert alert-light border small">
+          <i class="fas fa-download mr-1"></i>
+          <a href="{% url 'student_bulk_template_download' %}">Download the template for different classes</a>
+          (has class and stream columns, plus a sheet listing your classes).
+          <div class="form-row mt-2 mb-0">
+            <div class="form-group col-md-6 mb-0">
+              <label for="id_level" class="mb-1">{{ form.level.label }} <span class="text-muted">(optional)</span></label>
+              <select id="level-proxy" class="form-control form-control-sm"></select>
+              <small class="text-muted">Only needed if two levels use the same class names.</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row" id="one-class-box">
           <div class="form-group col-md-4">
             <label for="id_level">{{ form.level.label }}</label>
             {{ form.level }}
@@ -61,6 +86,11 @@
             <label for="id_stream">{{ form.stream.label }}</label>
             {{ form.stream }}
             {% for e in form.stream.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            <small class="text-muted">{{ form.stream.help_text }}</small>
+          </div>
+          <div class="col-12 small">
+            <a href="#" id="one-class-template" class="d-none"><i class="fas fa-download mr-1"></i> Download the template for <span></span></a>
+            <span id="one-class-template-hint" class="text-muted">Choose the class to download its template (no class or stream columns).</span>
           </div>
         </div>
 
@@ -167,21 +197,64 @@
   }
 
   function loadClasses(levelId, selectedClassId, selectedStreamId) {
-    reset(classSelect, "Class is in the file");
+    reset(classSelect, "Choose a class");
     reset(streamSelect, "No stream / from file");
+    updateTemplateLink();
     if (!levelId) return;
     fetch("{% url 'ajax_classes_by_level' %}?level_id=" + encodeURIComponent(levelId))
       .then(function (r) { return r.json(); })
       .then(function (data) {
         fill(classSelect, data.results, selectedClassId);
         if (selectedClassId) loadStreams(selectedClassId, selectedStreamId);
+        updateTemplateLink();
       })
-      .catch(function () { reset(classSelect, "Class is in the file"); });
+      .catch(function () { reset(classSelect, "Choose a class"); });
   }
+
+  // --- Placement mode: show only the boxes that apply
+  const radios = document.querySelectorAll('input[name="placement_mode"]');
+  const oneBox = document.getElementById("one-class-box");
+  const fileBox = document.getElementById("from-file-box");
+  const levelProxy = document.getElementById("level-proxy");
+  const levelGroup = levelSelect.closest(".form-group");
+  const tplLink = document.getElementById("one-class-template");
+  const tplHint = document.getElementById("one-class-template-hint");
+  const tplBase = "{% url 'student_bulk_template_download' %}";
+
+  // One level box, shown in whichever section is open
+  levelProxy.innerHTML = levelSelect.innerHTML;
+  levelProxy.value = levelSelect.value;
+  levelProxy.addEventListener("change", function () { levelSelect.value = this.value; });
+
+  function mode() {
+    const r = document.querySelector('input[name="placement_mode"]:checked');
+    return r ? r.value : "FROM_FILE";
+  }
+  function applyMode() {
+    const one = mode() === "ONE_CLASS";
+    oneBox.style.display = one ? "" : "none";
+    fileBox.style.display = one ? "none" : "";
+    if (one) { levelProxy.value = levelSelect.value; } else { levelSelect.value = levelProxy.value; }
+  }
+  function updateTemplateLink() {
+    const opt = classSelect.options[classSelect.selectedIndex];
+    if (classSelect.value) {
+      tplLink.href = tplBase + "?class_id=" + encodeURIComponent(classSelect.value);
+      tplLink.querySelector("span").textContent = opt ? opt.textContent : "this class";
+      tplLink.classList.remove("d-none");
+      tplHint.classList.add("d-none");
+    } else {
+      tplLink.classList.add("d-none");
+      tplHint.classList.remove("d-none");
+    }
+  }
+  radios.forEach(function (r) { r.addEventListener("change", applyMode); });
+  classSelect.addEventListener("change", updateTemplateLink);
+  applyMode();
 
   const initialLevel = levelSelect.value, initialClass = classSelect.value, initialStream = streamSelect.value;
   loadClasses(initialLevel, initialClass, initialStream);
-  levelSelect.addEventListener("change", function () { loadClasses(this.value); });
+  levelSelect.addEventListener("change", function () { loadClasses(this.value); levelProxy.value = this.value; });
   classSelect.addEventListener("change", function () { loadStreams(this.value); });
 })();
 </script>

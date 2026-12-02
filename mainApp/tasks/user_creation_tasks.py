@@ -25,6 +25,30 @@ from mainApp.models.user_jobs import StudentAccountGenerationJob
 logger = logging.getLogger(__name__)
 
 BATCH_SIZE = 25
+USERNAME_RETRIES = 5
+
+
+class AlreadyHasAccount(Exception):
+    """Another job (or an admin) gave this person an account first. Not an error."""
+
+
+def _make_user_unique(*, base, reserved, **fields):
+    """
+    Create the user with the first free username from ``base``. If another job grabs
+    that name between our check and our insert, try the next one instead of failing.
+    """
+    reserved = reserved if reserved is not None else set()
+    tried = set()
+    for _ in range(USERNAME_RETRIES):
+        username = accounts.unique_username(base, reserved | tried)
+        try:
+            with transaction.atomic():
+                return _make_user(username=username, **fields)
+        except IntegrityError:
+            if not User.objects.filter(username__iexact=username).exists():
+                raise          # a different integrity problem, not the username
+            tried.add(username.lower())
+    raise IntegrityError(f"Could not find a free username starting with '{base}'.")
 
 
 def _make_user(*, username, hashed_password, first_name, last_name, email, school, role):

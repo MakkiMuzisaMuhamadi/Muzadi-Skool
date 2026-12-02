@@ -96,7 +96,7 @@ class UACESubjectConfigForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.fields["subject"].queryset = Subject.objects.filter(
+        self.fields["subject"].queryset = Subject.objects.offered().filter(
             level__code="UACE"
         ).order_by("name")
 

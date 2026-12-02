@@ -128,7 +128,7 @@
                 {% for p in papers %}
                   <tr>
                     <td data-label="Paper Code">
-                      <input class="form-control" name="paper_code[]" value="{{ p.paper_code }}" placeholder="e.g. P1">
+                      <input class="form-control" name="paper_code[]" value="{{ p.paper_code }}" placeholder="e.g. {{ draft.code }}/1">
                     </td>
 
                     <td data-label="Paper Name">
@@ -171,7 +171,7 @@
 
                   <tr>
                     <td data-label="Paper Code">
-                      <input class="form-control" name="paper_code[]" placeholder="e.g. P1">
+                      <input class="form-control" name="paper_code[]" placeholder="e.g. {{ draft.code }}/1">
                     </td>
 
                     <td data-label="Paper Name">
@@ -199,7 +199,7 @@
 
                   <tr>
                     <td data-label="Paper Code">
-                      <input class="form-control" name="paper_code[]" placeholder="e.g. P2">
+                      <input class="form-control" name="paper_code[]" placeholder="e.g. {{ draft.code }}/2">
                     </td>
 
                     <td data-label="Paper Name">
@@ -387,7 +387,7 @@
 
     tr.innerHTML = `
       <td data-label="Paper Code">
-        <input class="form-control" name="paper_code[]" placeholder="e.g. P${idx + 1}">
+        <input class="form-control" name="paper_code[]" placeholder="e.g. {{ draft.code|escapejs }}/${idx + 1}">
       </td>
 
       <td data-label="Paper Name">
@@ -448,7 +448,7 @@
 
     tr.innerHTML = `
       <td data-label="Paper Code">
-        <input class="form-control" name="paper_code[]" placeholder="e.g. P1">
+        <input class="form-control" name="paper_code[]" placeholder="e.g. {{ draft.code|escapejs }}/1">
       </td>
 
       <td data-label="Paper Name">

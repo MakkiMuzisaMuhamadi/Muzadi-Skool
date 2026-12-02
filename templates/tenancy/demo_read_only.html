@@ -1,0 +1,9 @@
+{% extends "tenancy/_page.html" %}
+{% block title %}Demo – read only{% endblock %}
+{% block body %}
+<div class="icon">👀</div>
+<h1>This is a demo – changes are not saved</h1>
+<p>You are exploring {{ school.name|default:"the demo school" }} as a visitor. You can open every page, search, print and download, but you cannot add, edit or delete anything.</p>
+<p>Want this for your school? Contact Muzadi Technologies: <strong>+256 784 103 296</strong> · <a class="link" href="mailto:info@muzaditechnologies.com">info@muzaditechnologies.com</a></p>
+<a class="btn" href="javascript:history.back()">Go back</a>
+{% endblock %}

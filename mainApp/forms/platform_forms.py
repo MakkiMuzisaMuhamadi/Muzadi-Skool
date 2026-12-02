@@ -46,6 +46,12 @@ class NewSchoolForm(_Styled, forms.Form):
     contact_phone = forms.CharField(max_length=20, required=False)
     contact_email = forms.EmailField(required=False)
     address = forms.CharField(widget=forms.Textarea(attrs={"rows": 2}), required=False)
+    standard_classes = forms.BooleanField(
+        required=False, initial=True,
+        label="Create the standard classes for these levels",
+        help_text="P.1-P.7 for primary, S.1-S.4 for O level, S.5-S.6 for A level, already linked for promotion. "
+                  "The school adds streams and any extra classes itself.",
+    )
 
     plan = forms.ChoiceField(choices=PLAN_CHOICES, initial="PREMIUM")
     trial_days = forms.IntegerField(min_value=0, max_value=365, initial=30)
@@ -60,6 +66,7 @@ class NewSchoolForm(_Styled, forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._style()
+        self.fields["standard_classes"].widget.attrs["class"] = "form-check-input"
 
     def clean_name(self):
         v = self.cleaned_data["name"].strip()

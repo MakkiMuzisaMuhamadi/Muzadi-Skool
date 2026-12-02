@@ -21,6 +21,11 @@
     {% include "dashboard/partials/_field.html" with field=form.contact_email col="col-md-3" %}
     {% include "dashboard/partials/_field.html" with field=form.address col="col-md-3" %}
   </div>
+  <div class="form-check mb-3">
+    {{ form.standard_classes }}
+    <label class="form-check-label" for="{{ form.standard_classes.id_for_label }}">{{ form.standard_classes.label }}</label>
+    <small class="form-text text-muted">{{ form.standard_classes.help_text }}</small>
+  </div>
   <h5 class="card-title mt-3">Plan</h5>
   <div class="form-row">
     {% include "dashboard/partials/_field.html" with field=form.plan col="col-md-4" %}

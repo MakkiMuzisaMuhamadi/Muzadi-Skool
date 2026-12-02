@@ -40,7 +40,8 @@ def current_academic_year():
     )
     if school and school.academic_year_id:
         return school.academic_year
-    return AcademicYear.objects.filter(is_active=True).order_by("-start_date").first()
+    qs = AcademicYear.objects.for_school(school) if school else AcademicYear.objects.all()
+    return qs.filter(is_active=True).order_by("-start_date").first()
 
 
 # ---------------------------------------------------------------------------

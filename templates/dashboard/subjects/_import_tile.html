@@ -1,0 +1,16 @@
+<label class="imp-tile{% if s.id in offered_ids %} is-added{% endif %}"
+       data-search="{{ s.name|lower }} {{ s.code|lower }} {{ s.short_name|lower }}">
+  {% if s.id in offered_ids %}
+    <input type="checkbox" checked disabled aria-label="{{ s.name }} already added">
+  {% else %}
+    <input type="checkbox" name="subjects" value="{{ s.id }}" data-core="{% if core %}1{% else %}0{% endif %}">
+  {% endif %}
+  <span>
+    <span class="nm">{{ s.name }}</span>
+    <span class="meta d-block">
+      {{ s.code }}{% if s.paper_count %} &middot; {{ s.paper_count }} paper{{ s.paper_count|pluralize }}
+      ({% for p in s.papers.all %}{{ p.paper_code }}{% if not forloop.last %}, {% endif %}{% endfor %}){% endif %}
+      {% if s.id in offered_ids %}<span class="text-success font-weight-bold ml-1"><i class="fas fa-check"></i> Added</span>{% endif %}
+    </span>
+  </span>
+</label>

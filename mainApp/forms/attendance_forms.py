@@ -65,7 +65,7 @@ class AttendanceSessionFilterForm(forms.Form):
         if school is not None:
             self.fields["class_ref"].queryset = Class.objects.filter(school=school).order_by("name")
             self.fields["stream"].queryset = Stream.objects.filter(class_ref__school=school)
-            self.fields["subject"].queryset = Subject.objects.filter(level__in=school.level.all()).distinct()
+            self.fields["subject"].queryset = Subject.objects.offered(school).filter(level__in=school.level.all()).distinct()
             self.fields["paper"].queryset = Paper.objects.filter(subject__level__in=school.level.all()).distinct()
 
         # Streams, subjects and papers are filled in by JavaScript once a class

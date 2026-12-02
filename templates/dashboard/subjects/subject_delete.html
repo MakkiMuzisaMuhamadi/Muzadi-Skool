@@ -4,16 +4,23 @@
 <div class="card">
   <div class="card-body">
     <h5 class="mb-3 text-danger"><i class="fas fa-trash"></i> Delete Subject</h5>
-    <p>
-      Delete <strong>{{ subject.name }}</strong> ({{ subject.code }})?
-      <br><small class="text-muted">This will also delete all papers under it.</small>
-    </p>
-
-    <form method="post">
-      {% csrf_token %}
-      <a href="{% url 'subject_list' %}" class="btn btn-light">Cancel</a>
-      <button type="submit" class="btn btn-danger">Yes, Delete</button>
-    </form>
+    {% if usage_text %}
+      <div class="alert alert-warning">
+        <strong>{{ subject.name }}</strong> can't be deleted yet: it is still in use ({{ usage_text }}).
+        Remove those first.
+      </div>
+      <a href="{% url 'subject_detail' subject.id %}" class="btn btn-light">Back</a>
+    {% else %}
+      <p>
+        Delete <strong>{{ subject.name }}</strong> ({{ subject.code }})?
+        <br><small class="text-muted">Its papers go with it. You can restore it from the recycle bin.</small>
+      </p>
+      <form method="post">
+        {% csrf_token %}
+        <a href="{% url 'subject_detail' subject.id %}" class="btn btn-light">Cancel</a>
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+      </form>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

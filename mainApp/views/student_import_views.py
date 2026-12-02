@@ -22,6 +22,7 @@ from mainApp.forms.student_import_forms import (
     StudentImportRowForm,
     StudentImportUploadForm,
 )
+from mainApp.models.models import Class
 from mainApp.models.student import (
     SchoolAdmissionNumberSetting,
     StudentBulkUploadBatch,
@@ -89,7 +90,16 @@ def student_bulk_template_download(request):
     school = _school_or_redirect(request)
     if not school:
         return redirect("dashboard")
-    return _xlsx_response(build_template_workbook(school), "student_import_template.xlsx")
+    one_class = None
+    class_id = request.GET.get("class_id")
+    if class_id and class_id.isdigit():
+        one_class = Class.objects.filter(school=school, pk=class_id).first()
+    if one_class:
+        safe = "".join(ch if ch.isalnum() else "_" for ch in one_class.name).strip("_")
+        filename = f"student_import_template_{safe}.xlsx"
+    else:
+        filename = "student_import_template_all_classes.xlsx"
+    return _xlsx_response(build_template_workbook(school, one_class=one_class), filename)
 
 
 # ---------------------------------------------------------------------------
@@ -112,7 +122,7 @@ def student_bulk_upload(request):
             batch.created_by = request.user
             batch.status = "MAPPING"
             if not batch.title:
-                place = batch.current_class.name if batch.current_class else "Whole school"
+                place = batch.current_class.name if batch.is_one_class else "Classes from file"
                 stream = f" / {batch.stream.name}" if batch.stream else ""
                 batch.title = f"Import {timezone.localdate():%d %b %Y} - {place}{stream}"
             batch.save()

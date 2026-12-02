@@ -595,6 +595,12 @@ class StudentBulkUploadBatch(AuditMixin, models.Model):
         ("IMPORTED", "Imported"),
         ("FAILED", "Failed"),
     ]
+    PLACEMENT_ONE_CLASS = "ONE_CLASS"
+    PLACEMENT_FROM_FILE = "FROM_FILE"
+    PLACEMENT_CHOICES = [
+        (PLACEMENT_ONE_CLASS, "All learners go into one class"),
+        (PLACEMENT_FROM_FILE, "Learners are in different classes (class is in the file)"),
+    ]
     NAME_ORDER_CHOICES = [
         ("FIRST_LAST", "First name first (e.g. John Paul Mukasa)"),
         ("SURNAME_FIRST", "Surname first (e.g. Mukasa John Paul)"),
@@ -602,6 +608,9 @@ class StudentBulkUploadBatch(AuditMixin, models.Model):
 
     school = models.ForeignKey("mainApp.School", on_delete=models.CASCADE, related_name="student_upload_batches")
     level = models.ForeignKey("mainApp.EducationLevel", on_delete=models.SET_NULL, null=True, blank=True)
+    # ONE_CLASS: everyone goes into current_class (the file's class column is only checked).
+    # FROM_FILE: each row's class/stream columns decide; current_class/stream stay empty.
+    placement_mode = models.CharField(max_length=10, choices=PLACEMENT_CHOICES, default=PLACEMENT_FROM_FILE)
     current_class = models.ForeignKey("mainApp.Class", on_delete=models.SET_NULL, null=True, blank=True)
     stream = models.ForeignKey("mainApp.Stream", on_delete=models.SET_NULL, null=True, blank=True)
 
@@ -650,11 +659,55 @@ class StudentBulkUploadBatch(AuditMixin, models.Model):
     started_at = models.DateTimeField(null=True, blank=True)
     finished_at = models.DateTimeField(null=True, blank=True)
 
+    BUSY_STATUSES = ("STAGING", "IMPORTING")
+    STUCK_AFTER_SECONDS = 120
+    NOT_STARTED_AFTER_SECONDS = 20
+
     class Meta:
         ordering = ["-uploaded_at"]
 
     def __str__(self):
         return self.title or f"Student Upload Batch #{self.pk}"
+
+    @property
+    def is_one_class(self):
+        return self.placement_mode == self.PLACEMENT_ONE_CLASS and bool(self.current_class_id)
+
+    @property
+    def placement_label(self):
+        """Plain-words summary of where learners in this import will go."""
+        if self.is_one_class:
+            stream = f" / {self.stream.name}" if self.stream_id else ""
+            return f"All learners into {self.current_class.name}{stream}"
+        return "Each learner's class from the file"
+
+    @property
+    def is_busy(self):
+        """True while a background job is reading the file or importing learners."""
+        return self.status in self.BUSY_STATUSES
+
+    @property
+    def progress_percent(self):
+        if not self.progress_total:
+            return 0
+        return min(100, int(self.progress_done * 100 / self.progress_total))
+
+    @property
+    def looks_stuck(self):
+        """Busy with no progress: the Celery worker is probably off.
+
+        A job that has not even started (0 of 0 rows) is flagged after
+        NOT_STARTED_AFTER_SECONDS; one that started but shows no rows done
+        after STUCK_AFTER_SECONDS.
+        """
+        if not self.is_busy or self.progress_done:
+            return False
+        started = self.started_at or self.uploaded_at
+        if not started:
+            return False
+        waited = (timezone.now() - started).total_seconds()
+        limit = self.NOT_STARTED_AFTER_SECONDS if not self.progress_total else self.STUCK_AFTER_SECONDS
+        return waited > limit
 
 
 class StudentBulkUploadRow(AuditMixin, models.Model):

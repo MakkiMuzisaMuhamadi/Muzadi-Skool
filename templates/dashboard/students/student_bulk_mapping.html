@@ -60,6 +60,16 @@
   <div class="card mb-3">
     <div class="card-body">
       <h5 class="mb-3">{{ group }}</h5>
+      {% if group == "Placement" %}
+      <div class="alert {% if batch.is_one_class %}alert-info{% else %}alert-warning{% endif %} small py-2">
+        {% if batch.is_one_class %}
+          Every learner goes into <strong>{{ batch.current_class.name }}{% if batch.stream %} / {{ batch.stream.name }}{% endif %}</strong> (chosen on the upload page).
+          If you match a class column, it is only checked: rows naming a different class are flagged, not moved.
+        {% else %}
+          Each learner goes into the class in their row, so the <strong>Class</strong> column must be matched.
+        {% endif %}
+      </div>
+      {% endif %}
       {% for field in fields %}
       <div class="form-row align-items-center border-bottom py-2">
         <div class="col-md-4">

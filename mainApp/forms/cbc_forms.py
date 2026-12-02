@@ -89,7 +89,7 @@ class TopicForm(forms.ModelForm):
                 .select_related("level")
                 .order_by("level__order", "name")
             )
-        subj_qs = Subject.objects.filter(level_id__in=level_ids).select_related("level").order_by("level__order", "name")
+        subj_qs = Subject.objects.offered().filter(level_id__in=level_ids).select_related("level").order_by("level__order", "name")
 
         if _is_teacher(user):
             allocs = _teacher_allocs(user)
@@ -353,7 +353,7 @@ class ClassTermPickerForm(forms.Form):
         self.fields["stream"].label_from_instance = lambda s: f"{s.class_ref.name} - {s.name}"
 
         if with_subject:
-            subj = Subject.objects.all().select_related("level")
+            subj = Subject.objects.offered().select_related("level")
             if level_codes:
                 subj = subj.filter(level__code__in=level_codes)
             if restrict_to_teacher and _is_teacher(user):

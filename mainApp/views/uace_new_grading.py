@@ -32,7 +32,7 @@ def seed_uace_subjects_as_principal(scale):
     uace_level = scale.level
 
     subjects = (
-        Subject.objects
+        Subject.objects.offered()
         .filter(level=uace_level)
         .order_by("name")
     )

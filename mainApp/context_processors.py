@@ -334,7 +334,7 @@ def dashboard_stats_context(request):
 
     # Subjects based on school levels offered (School.level is M2M)
     level_ids = list(school.level.values_list("id", flat=True))
-    ctx["total_subjects"] = Subject.objects.filter(level_id__in=level_ids).count()
+    ctx["total_subjects"] = Subject.objects.offered(school).filter(level_id__in=level_ids).count()
 
     return ctx
 

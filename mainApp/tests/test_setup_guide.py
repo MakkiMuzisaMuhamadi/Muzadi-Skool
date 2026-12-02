@@ -23,10 +23,9 @@ class PrerequisiteTests(TestCase):
         info = setup_guide.missing_for_page("enroll_student_step1", school, "ADMIN")
         keys = [i["key"] for i in info["missing"]]
         self.assertEqual(keys, ["academic_year", "classes", "streams"])
-        # Academic years are shared and set by Muzadi; classes and streams by the school admin.
+        # The school admin sets up its own academic year, classes and streams.
         by_key = {i["key"]: i for i in info["missing"]}
-        self.assertEqual(by_key["academic_year"]["ask"], "Muzadi Technologies")
-        self.assertEqual(by_key["academic_year"]["url"], "")
+        self.assertTrue(by_key["academic_year"]["url"])
         self.assertTrue(by_key["classes"]["url"] and by_key["streams"]["url"])
 
     def test_nothing_when_all_in_place(self):

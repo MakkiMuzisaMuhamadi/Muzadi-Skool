@@ -56,6 +56,8 @@ from mainApp import session_timeout
 from mainApp.views.report_preview_views import *
 from mainApp.views.report_template_views import *
 from mainApp.views.report_template_views import report_template_preview
+from mainApp.views.school_settings_views import school_settings
+from mainApp.views.class_setup_views import class_add_standard
 from mainApp.views.reports_views import *
 from mainApp.views.report_release_views import (
     report_run_publish,
@@ -139,6 +141,7 @@ urlpatterns = [
     path('users/<int:user_id>/verify-email/', auth_views.mark_user_email_verified, name='mark_user_email_verified'),
     path('users/bulk/', auth_views.bulk_user_action, name='bulk_user_action'),
     path('users/profile/', user_profile, name='user_profile'),
+    path('school/settings/', school_settings, name='school_settings'),
     path('users/change-username/', change_username, name='change_username'),
     path('users/change-email/', change_email, name='change_email'),
     path('users/change-password/', change_password, name='change_password'),
@@ -173,6 +176,7 @@ urlpatterns = [
     # Academic years
     path('academic-years/', AcademicYearListView.as_view(), name='academic_year_list'),
     path('academic-years/add/', AcademicYearCreateView.as_view(), name='academic_year_add'),
+    path('academic-years/<int:pk>/edit/', AcademicYearUpdateView.as_view(), name='academic_year_edit'),
     path('academic-years/set-active/', SetActiveAcademicYearView.as_view(), name='set_active_academic_year'),
     path('academic-years/delete/<int:pk>/', AcademicYearDeleteView.as_view(), name='academic_year_delete'),
 
@@ -202,6 +206,7 @@ urlpatterns = [
     # =========================================================================
     path('classes/', class_list, name='class_list'),
     path('classes/add/', class_create, name='class_create'),
+    path('classes/add-standard/', class_add_standard, name='class_add_standard'),
     path('classes/<int:pk>/', class_detail, name='class_detail'),
     path('classes/<int:pk>/edit/', class_update, name='class_update'),
     path('classes/<int:pk>/delete/', class_delete, name='class_delete'),
@@ -323,6 +328,8 @@ urlpatterns = [
     ## 09  SUBJECTS & PAPERS
     # =========================================================================
     path('subjects/', subject_list, name='subject_list'),
+    path('subjects/import/', subject_import, name='subject_import'),
+    path('subjects/<int:subject_id>/remove/', subject_remove, name='subject_remove'),
     path('subjects/enroll/step-1/', subject_enroll_step1, name='subject_enroll_step1'),
     path('subjects/enroll/<int:draft_id>/step-2/', subject_enroll_step2, name='subject_enroll_step2'),
     path('subjects/enroll/<int:draft_id>/step-3/', subject_enroll_step3, name='subject_enroll_step3'),
@@ -357,6 +364,7 @@ urlpatterns = [
     path('fees/manual-charges/add/student/', student_manual_charge_create, name='student_manual_charge_create'),
     path('fees/manual-charges/add/bulk/', bulk_manual_charge_create, name='bulk_manual_charge_create'),
     path('fees/charges/<int:pk>/', student_fee_charge_detail, name='student_fee_charge_detail'),
+    path('fees/discounts/bulk/', fee_bulk_discount, name='fee_bulk_discount'),
     path('fees/adjustments/pending/', fee_adjustment_approvals, name='fee_adjustment_approvals'),
     path('fees/adjustments/<int:pk>/decide/', fee_adjustment_decide, name='fee_adjustment_decide'),
     path('fees/adjustments/<int:pk>/reverse/', fee_adjustment_reverse, name='fee_adjustment_reverse'),

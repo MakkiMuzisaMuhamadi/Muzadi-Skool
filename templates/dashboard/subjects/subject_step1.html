@@ -12,6 +12,11 @@
       <small class="text-muted">
         Step 1 of 3 — Enter subject details
       </small>
+      {% if on_platform %}
+        <div class="small text-info mt-1"><i class="fas fa-globe mr-1"></i>Standard subject: every school will be able to import it.</div>
+      {% else %}
+        <div class="small text-info mt-1"><i class="fas fa-school mr-1"></i>Only {{ school.name }} will see this subject.</div>
+      {% endif %}
     </div>
 
     <div class="mt-2 mt-md-0">
@@ -97,6 +102,7 @@
                 Code <span class="text-danger">*</span>
               </label>
               {{ form.code }}
+              {% if on_platform %}<small class="text-muted d-block">UCE: 3 digits (112) &middot; UACE: P425 / S101 &middot; PLE: short (ENG)</small>{% endif %}
               {% for e in form.code.errors %}
                 <small class="text-danger d-block">{{ e }}</small>
               {% endfor %}
@@ -177,6 +183,21 @@
             </div>
           </div>
 
+          <small class="text-muted d-block mb-2">
+            Leave <strong>Optional</strong> unticked only for subjects every learner must take
+            (used for the UCE "Result 2" rule).
+          </small>
+
+          <div class="form-group">
+            <div class="form-check">
+              {{ form.include_in_aggregate }}
+              <label class="form-check-label" for="{{ form.include_in_aggregate.id_for_label }}">
+                Counts towards PLE aggregates / division
+              </label>
+            </div>
+            <small class="text-muted">PLE only: tick for English, Mathematics, Science and SST; untick for languages, RE, ICT...</small>
+          </div>
+
           <div class="d-flex align-items-center justify-content-between flex-wrap mt-3">
             <a href="{% url 'subject_list' %}" class="btn btn-light mb-2">
               <i class="fas fa-times mr-1"></i> Cancel
@@ -227,7 +248,7 @@
           </h5>
 
           <ul class="text-muted pl-3 mb-0">
-            <li>Use a unique subject code.</li>
+            <li>Use a short code that is not already a standard code (e.g. LUS for Lusoga).</li><li>Check <a href="{% url 'subject_import' %}">Import subjects</a> first - the subject may already be on the standard list.</li>
             <li>Short name should be brief and clear.</li>
             <li>Select the correct education level.</li>
             <li>For PLE, the system will skip papers automatically.</li>

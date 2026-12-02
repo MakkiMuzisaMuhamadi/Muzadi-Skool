@@ -64,7 +64,9 @@ class School(AuditMixin, RecycleBinMixin, models.Model):
     moto = models.CharField(max_length=200, blank=True, null=True)
     address = models.TextField(blank=True, null=True)
     contact_email = models.EmailField(blank=True, null=True)
-    contact_phone = models.CharField(max_length=20, blank=True, null=True)
+    contact_phone = models.CharField(max_length=50, blank=True, null=True)
+    website = models.CharField(max_length=200, blank=True, default="",
+                               help_text="Shown on report cards, e.g. www.stmarys.ac.ug")
     logo = models.ImageField(upload_to='schoolLogos', blank=True, null=True)
     level = models.ManyToManyField(EducationLevel)
     is_active = models.BooleanField(default=True)
@@ -82,6 +84,7 @@ class School(AuditMixin, RecycleBinMixin, models.Model):
         on_delete=models.SET_NULL, 
         null=True, 
         blank=True,
+        related_name="schools_current",
         help_text="Current academic year for this school"
     )
     current_term = models.ForeignKey(

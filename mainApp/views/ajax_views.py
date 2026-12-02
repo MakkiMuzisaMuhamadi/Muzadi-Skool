@@ -103,7 +103,7 @@ def ajax_subjects_for_class(request):
             "subjects": [],
         })
 
-    qs = Subject.objects.filter(
+    qs = Subject.objects.offered(school).filter(
         level_id=class_obj.level_id
     ).order_by("name")
 
@@ -504,7 +504,7 @@ def ajax_teacher_subjects(request):
         return JsonResponse({"results": list(qs)})
 
     # Admin: all subjects for that class level
-    qs = Subject.objects.filter(
+    qs = Subject.objects.offered(school).filter(
         level=class_obj.level
     ).order_by("name").values("id", "name")
 

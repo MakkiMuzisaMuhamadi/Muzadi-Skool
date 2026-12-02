@@ -28,6 +28,10 @@ TENANT_PLATFORM_SUBDOMAINS = config("TENANT_PLATFORM_SUBDOMAINS", default="admin
 TENANT_URL_SCHEME = config("TENANT_URL_SCHEME", default="https")
 # Safety net when a page loads another school's data: raise (block) / log / off
 TENANT_GUARD_MODE = config("TENANT_GUARD_MODE", default="raise")
+# Public demo school (mainApp/demo_mode.py): visitors are signed in automatically
+# as a read-only account. Empty = off. Staff sign in at <demo address>/login/?staff=1
+DEMO_SCHOOL_SUBDOMAIN = config("DEMO_SCHOOL_SUBDOMAIN", default="")
+DEMO_VISITOR_USERNAME = config("DEMO_VISITOR_USERNAME", default="demo_visitor")
 # New schools
 NEW_SCHOOL_TRIAL_DAYS = config("NEW_SCHOOL_TRIAL_DAYS", default=30, cast=int)
 NEW_SCHOOL_FREE_SMS_UNITS = config("NEW_SCHOOL_FREE_SMS_UNITS", default=0, cast=int)
@@ -67,6 +71,8 @@ MIDDLEWARE = [
     # Which school is this address? Signs out users on another school's address,
     # and blocks any page that touches another school's data.
     'mainApp.middleware.TenantMiddleware',
+    # Demo school: signs visitors in automatically as a read-only account (mainApp/demo_mode.py).
+    'mainApp.demo_mode.DemoModeMiddleware',
     # Subscription: grace banner, read-only after expiry, suspension, modules switched on/off.
     'mainApp.subscriptions.SubscriptionMiddleware',
     # Forces "choose your own password" and keeps students/parents on their portal pages.
@@ -91,6 +97,7 @@ TEMPLATES = [
                 "mainApp.schoolpay.context_processors.schoolpay_context",
                 "mainApp.context_processors.platform_context",
                 "mainApp.session_timeout.session_timeout_context",
+                "mainApp.demo_mode.demo_context",
             ],
         },
     },
@@ -244,6 +251,9 @@ CELERY_TASK_DEFAULT_QUEUE = "default"
 CELERY_IMPORTS = (
     "mainApp.schoolpay.tasks",
     "mainApp.tasks.fee_tasks",
+    # Student bulk import (read file + create learners) and login account creation
+    "mainApp.tasks.student_import_tasks",
+    "mainApp.tasks.user_creation_tasks",
 )
 
 CELERY_TASK_ROUTES = {

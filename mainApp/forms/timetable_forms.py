@@ -219,7 +219,7 @@ class TeachingGroupForm(SchoolFormMixin, forms.ModelForm):
         self.fields["class_ref"].queryset = Class.objects.filter(school=school).order_by("name")
         self.fields["streams"].queryset = Stream.objects.filter(class_ref__school=school).select_related("class_ref")
         self.fields["streams"].label_from_instance = lambda s: f"{s.class_ref.name} - {s.name}"
-        self.fields["subject"].queryset = Subject.objects.all().order_by("name")
+        self.fields["subject"].queryset = Subject.objects.offered().order_by("name")
         self.fields["default_teacher"].queryset = school_teachers(school)
         self.fields["students"].queryset = Student.objects.filter(school=school, is_active=True).order_by("first_name", "last_name")
         self.fields["students"].required = False
@@ -255,7 +255,7 @@ class SubjectLoadForm(SchoolFormMixin, forms.ModelForm):
         self.fields["stream"].queryset = Stream.objects.filter(class_ref__school=school).select_related("class_ref")
         self.fields["stream"].label_from_instance = lambda s: f"{s.class_ref.name} - {s.name}"
         self.fields["teaching_group"].queryset = TeachingGroup.objects.filter(school=school, is_active=True)
-        self.fields["subject"].queryset = Subject.objects.all().order_by("name")
+        self.fields["subject"].queryset = Subject.objects.offered().order_by("name")
         self._style_fields()
 
     def clean(self):
@@ -338,7 +338,7 @@ class TimetableEntryForm(SchoolFormMixin, forms.ModelForm):
         self.fields["period"].label_from_instance = (
             lambda p: f"{p.bell_schedule.name + ': ' if p.bell_schedule_id else ''}{p}"
         )
-        self.fields["subject"].queryset = Subject.objects.all().order_by("name")
+        self.fields["subject"].queryset = Subject.objects.offered().order_by("name")
         self.fields["teacher"].queryset = school_teachers(school)
         self.fields["venue"].queryset = Room.objects.filter(school=school, is_active=True)
         self.fields["venue"].label = "Room"

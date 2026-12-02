@@ -27,8 +27,9 @@ def get_next_term_obj(*, academic_year_id, term_id):
     current_year = current_term.academic_year
 
     next_year = (
-        AcademicYear.objects.filter(
-            start_date__gt=current_year.start_date
+        AcademicYear._base_manager.filter(
+            school_id=current_year.school_id,
+            start_date__gt=current_year.start_date,
         )
         .order_by("start_date", "id")
         .first()

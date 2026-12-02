@@ -48,8 +48,8 @@ def _streams(school):
 
 
 def _subjects(school):
-    from mainApp.models.subject_models import Subject
-    return Subject.objects.filter(level__in=school.level.all()).exists()
+    from mainApp.models.subject_models import SchoolSubject
+    return SchoolSubject.objects.filter(school=school).exists()
 
 
 def _teachers(school):
@@ -160,20 +160,19 @@ _ADMIN = "the school administrator"
 # ---------------------------------------------------------------------------
 REQUIREMENTS = {
     "school_details": {"label": "School details and logo", "check": _school_details,
-                       "url": "platform_dashboard", "roles": _PLATFORM_ROLES, "owner": _MUZADI,
-                       "hint": "Send your logo and contact phone to Muzadi Technologies."},
+                       "url": "school_settings",
+                       "hint": "Your name > School Settings: upload the logo and add the phone number."},
     "academic_year": {"label": "Current academic year", "check": _academic_year,
-                      "url": "academic_year_list", "roles": _PLATFORM_ROLES, "owner": _MUZADI,
-                      "hint": "Academic years are shared by all schools and set by Muzadi Technologies."},
-    "term": {"label": "Current term", "check": _term, "url": "academic_year_list",
-             "roles": _PLATFORM_ROLES, "owner": _MUZADI,
-             "hint": "Terms are shared by all schools and set by Muzadi Technologies."},
+                      "url": "academic_year_list",
+                      "hint": "Academic Calendar > Academic Years > Add. Term 1, 2 and 3 are added for you; check their dates."},
+    "term": {"label": "Current term", "check": _term, "url": "academic_calendar",
+             "hint": "Academic Calendar: click 'Set as current' on the term your school is in."},
     "classes": {"label": "Classes", "check": _classes, "url": "class_list",
                 "hint": "e.g. S.1 - S.6 or P.1 - P.7."},
     "streams": {"label": "Streams", "check": _streams, "url": "stream_list",
                 "hint": "Every class needs at least one stream, e.g. S.1 East (one stream per class is fine)."},
     "subjects": {"label": "Subjects", "check": _subjects, "url": "subject_list",
-                 "hint": "The subjects (and papers) taught at your level."},
+                 "hint": "Import the subjects your school teaches from the standard list, then add any of your own."},
     "teachers": {"label": "Teachers", "check": _teachers, "url": "teacher_list",
                  "hint": "Import them from Excel or add them one by one."},
     "students": {"label": "Students", "check": _students, "url": "student_list",
@@ -278,12 +277,12 @@ PAGE_NEEDS = {
 GUIDE = [
     {"title": "1. School foundation", "intro": "Do these first. Almost everything else depends on them.",
      "steps": [
-         ("school_details", "Your school's name, logo and contacts appear on report cards, receipts and SMS. Muzadi Technologies sets these up for you.", []),
-         ("academic_year", "Academic years are shared by all schools. Muzadi Technologies sets the current year for your school.", []),
-         ("term", "Terms (dates of Term 1, 2 and 3) are shared too. Muzadi Technologies marks the current term.", ["academic_year"]),
-         ("classes", "Classes > Add class. One per class you teach (S.1, S.2 ...). Set the next class for promotion.", []),
+         ("school_details", "Your school's name, logo and contacts appear on report cards, receipts and SMS. Change them under your name (top right) > School Settings.", []),
+         ("academic_year", "Academic Calendar > Academic Years > Add (e.g. 2027). Term 1, 2 and 3 are created with the usual dates.", []),
+         ("term", "Academic Calendar: edit each term's opening and closing dates, then click Set as current on the term you are in.", ["academic_year"]),
+         ("classes", "Classes: the standard classes (P.1-P.7, S.1-S.6) are created for you, with promotion set. If any are missing, click Add standard classes. Add extra classes with Add class.", []),
          ("streams", "Streams > Add stream. Each class needs at least one stream, even if the class is not divided.", ["classes"]),
-         ("subjects", "Subjects > Add subject. Add the papers for subjects that have more than one paper.", []),
+         ("subjects", "Subjects > Import subjects: tick the subjects you teach. Use Add own subject for anything not on the list (e.g. a local language).", []),
      ]},
     {"title": "2. People", "intro": "Add the people once the classes exist.",
      "steps": [

@@ -8,14 +8,64 @@ from mainApp.models import *
 from mainApp.models.models import *
 
 
+def _current_school_id():
+    from mainApp.tenancy import current_school_id
+    return current_school_id()
+
+
+class AcademicYearManager(models.Manager):
+    """
+    Each school has its own academic years. While a school user's request runs,
+    only that school's years (plus any old shared year, school empty) are visible,
+    so another school's 2027 never shows up in a dropdown.
+    """
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        sid = _current_school_id()
+        if sid:
+            qs = qs.filter(models.Q(school_id=sid) | models.Q(school__isnull=True))
+        return qs
+
+    def for_school(self, school):
+        sid = getattr(school, "pk", school)
+        return self.get_queryset().filter(models.Q(school_id=sid) | models.Q(school__isnull=True))
+
+
+class TermManager(models.Manager):
+    def get_queryset(self):
+        qs = super().get_queryset()
+        sid = _current_school_id()
+        if sid:
+            qs = qs.filter(models.Q(academic_year__school_id=sid) | models.Q(academic_year__school__isnull=True))
+        return qs
+
+    def for_school(self, school):
+        sid = getattr(school, "pk", school)
+        return self.get_queryset().filter(
+            models.Q(academic_year__school_id=sid) | models.Q(academic_year__school__isnull=True))
+
+
 class AcademicYear(AuditMixin, models.Model):
-    year = models.CharField(max_length=9, unique=True)
+    school = models.ForeignKey(
+        "mainApp.School", on_delete=models.CASCADE, null=True, blank=True, related_name="academic_years",
+        help_text="The school this year belongs to. Empty = an old year shared by all schools.",
+    )
+    year = models.CharField(max_length=9, help_text="e.g. 2027 or 2027/2028")
     start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
 
+    objects = AcademicYearManager()
+
     class Meta:
         ordering = ['-start_date']
+        constraints = [
+            models.UniqueConstraint(fields=["school", "year"], condition=models.Q(school__isnull=False),
+                                    name="uniq_school_academic_year"),
+            models.UniqueConstraint(fields=["year"], condition=models.Q(school__isnull=True),
+                                    name="uniq_shared_academic_year"),
+        ]
 
     def __str__(self):
         return self.year
@@ -34,9 +84,18 @@ class AcademicYear(AuditMixin, models.Model):
         return False
 
     def save(self, *args, **kwargs):
-        if self.is_active:
-            AcademicYear.objects.filter(is_active=True).exclude(pk=self.pk).update(is_active=False)
         super().save(*args, **kwargs)
+        if self.is_active:
+            # One active year per school (the school's setting follows it).
+            AcademicYear._base_manager.filter(school_id=self.school_id, is_active=True) \
+                .exclude(pk=self.pk).update(is_active=False)
+            if self.school_id:
+                School._base_manager.filter(pk=self.school_id).exclude(academic_year_id=self.pk) \
+                    .update(academic_year_id=self.pk)
+                # The school's current term must belong to its current year.
+                current = Term._base_manager.filter(academic_year=self, is_current=True).first()
+                School._base_manager.filter(pk=self.school_id).exclude(current_term__academic_year_id=self.pk) \
+                    .update(current_term=current)
 
 
 class Term(AuditMixin, models.Model):
@@ -61,6 +120,8 @@ class Term(AuditMixin, models.Model):
         blank=True,
         help_text="Optional short message to display for this term on calendar and PDF."
     )
+
+    objects = TermManager()
 
     class Meta:
         ordering = ['academic_year', 'order']
@@ -111,16 +172,20 @@ class Term(AuditMixin, models.Model):
             })
 
     def save(self, *args, **kwargs):
-        if self.is_current:
-            Term.objects.filter(
-                academic_year=self.academic_year,
-                is_current=True
-            ).exclude(pk=self.pk).update(is_current=False)
-
         if not self.is_final_term:
             self.is_promotion_allowed = False
 
         super().save(*args, **kwargs)
+
+        if self.is_current:
+            # One current term per school (across its years); the school's setting follows it.
+            school_id = AcademicYear._base_manager.filter(pk=self.academic_year_id) \
+                .values_list("school_id", flat=True).first()
+            Term._base_manager.filter(academic_year__school_id=school_id, is_current=True) \
+                .exclude(pk=self.pk).update(is_current=False)
+            if school_id:
+                School._base_manager.filter(pk=school_id).update(
+                    current_term_id=self.pk, academic_year_id=self.academic_year_id)
 
         # If the platform marks (or unmarks) this as the final term after a
         # school already finalized it, switch promotion on/off for that school.

@@ -33,10 +33,12 @@ class StudentImportUploadForm(forms.ModelForm):
     class Meta:
         model = StudentBulkUploadBatch
         fields = [
-            "title", "file", "level", "current_class", "stream",
+            "title", "file", "placement_mode", "level", "current_class", "stream",
             "name_order", "allow_missing_dob", "default_residence", "create_parents", "generate_accounts",
         ]
+        widgets = {"placement_mode": forms.RadioSelect}
         labels = {
+            "placement_mode": "Where are the learners going?",
             "level": "Level",
             "current_class": "Class for the whole file",
             "stream": "Stream for the whole file",
@@ -48,7 +50,8 @@ class StudentImportUploadForm(forms.ModelForm):
         }
         help_texts = {
             "level": "Optional. Limits class matching to this level.",
-            "current_class": "Leave blank if the file has a class column (e.g. a whole-school register).",
+            "current_class": "Every learner in the file goes into this class.",
+            "stream": "Optional. Leave blank to use the file's stream column (if any).",
             "allow_missing_dob": "Useful for old registers. You can add dates of birth later.",
         }
 
@@ -66,6 +69,12 @@ class StudentImportUploadForm(forms.ModelForm):
         )[1:]
         _bootstrap(self)
 
+    def _post_clean(self):
+        super()._post_clean()
+        if self.cleaned_data.get("placement_mode") != StudentBulkUploadBatch.PLACEMENT_ONE_CLASS:
+            self.instance.current_class = None
+            self.instance.stream = None
+
     def clean_file(self):
         f = self.cleaned_data["file"]
         if f and f.size > MAX_UPLOAD_MB * 1024 * 1024:
@@ -77,6 +86,13 @@ class StudentImportUploadForm(forms.ModelForm):
     def clean(self):
         data = super().clean()
         level, cls, stream = data.get("level"), data.get("current_class"), data.get("stream")
+        if data.get("placement_mode") == StudentBulkUploadBatch.PLACEMENT_ONE_CLASS:
+            if not cls:
+                self.add_error("current_class", "Choose the class all learners in this file go into.")
+        else:
+            # Classes come from the file: ignore anything left in the class/stream boxes.
+            data["current_class"] = data["stream"] = None
+            cls = stream = None
         if cls and level and cls.level_id != level.id:
             self.add_error("current_class", "This class is not in the selected level.")
         if stream and not cls:
@@ -167,6 +183,17 @@ class StudentImportRowForm(forms.ModelForm):
             classes = classes.filter(level_id=self.instance.batch.level_id)
         self.fields["resolved_class"].queryset = classes
         self.fields["resolved_stream"].queryset = Stream.objects.filter(class_ref__school=school).select_related("class_ref")
+        batch = self.instance.batch
+        if batch.is_one_class:
+            # The class was chosen for the whole import; it cannot differ per row.
+            self.fields["resolved_class"].disabled = True
+            self.fields["resolved_class"].initial = batch.current_class_id
+            self.fields["resolved_class"].help_text = "Set for the whole import."
+            self.fields["resolved_stream"].queryset = Stream.objects.filter(class_ref_id=batch.current_class_id)
+            if batch.stream_id:
+                self.fields["resolved_stream"].disabled = True
+                self.fields["resolved_stream"].initial = batch.stream_id
+                self.fields["resolved_stream"].help_text = "Set for the whole import."
         self.fields["gender"].required = True
         self.fields["residence"].required = True
         self.fields["first_name"].required = True

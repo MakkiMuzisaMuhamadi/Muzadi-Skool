@@ -1,0 +1,1864 @@
+{
+ "_about": "Standard subjects (UNEB codes; PLE uses short codes). Edit freely, then run: python manage.py load_subject_catalogue --dry-run. Existing subjects are never changed. Paper codes/names from the 2026 UNEB timetables - check before loading.",
+ "subjects": [
+  {
+   "level": "PLE",
+   "code": "ENG",
+   "short_name": "ENG",
+   "name": "English",
+   "is_major": true,
+   "is_optional": false,
+   "include_in_aggregate": true,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "MTC",
+   "short_name": "MTC",
+   "name": "Mathematics",
+   "is_major": true,
+   "is_optional": false,
+   "include_in_aggregate": true,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "SCI",
+   "short_name": "SCI",
+   "name": "Integrated Science",
+   "is_major": true,
+   "is_optional": false,
+   "include_in_aggregate": true,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "SST",
+   "short_name": "SST",
+   "name": "Social Studies",
+   "is_major": true,
+   "is_optional": false,
+   "include_in_aggregate": true,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "CRE",
+   "short_name": "CRE",
+   "name": "Christian Religious Education",
+   "is_religion": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "IRE",
+   "short_name": "IRE",
+   "name": "Islamic Religious Education",
+   "is_religion": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "ICT",
+   "short_name": "ICT",
+   "name": "Information & Communication Technology",
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "PE",
+   "short_name": "PE",
+   "name": "Physical Education",
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "CA",
+   "short_name": "CA",
+   "name": "Creative Arts",
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "MDD",
+   "short_name": "MDD",
+   "name": "Music, Dance & Drama",
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "KIS",
+   "short_name": "KIS",
+   "name": "Kiswahili",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "ARB",
+   "short_name": "ARB",
+   "name": "Arabic",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "FRE",
+   "short_name": "FRE",
+   "name": "French",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "CHN",
+   "short_name": "CHN",
+   "name": "Chinese",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "LUG",
+   "short_name": "LUG",
+   "name": "Luganda",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "LUS",
+   "short_name": "LUS",
+   "name": "Lusoga",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "RNK",
+   "short_name": "RNK",
+   "name": "Runyankore-Rukiga",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "RRT",
+   "short_name": "RRT",
+   "name": "Runyoro-Rutooro",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "ATS",
+   "short_name": "ATS",
+   "name": "Ateso",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "ACL",
+   "short_name": "ACL",
+   "name": "Leb Acoli",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "LNG",
+   "short_name": "LNG",
+   "name": "Leblango",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "LGB",
+   "short_name": "LGB",
+   "name": "Lugbarati",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "LMS",
+   "short_name": "LMS",
+   "name": "Lumasaaba",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "PLE",
+   "code": "DHP",
+   "short_name": "DHP",
+   "name": "Dhopadhola",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "include_in_aggregate": false,
+   "papers": []
+  },
+  {
+   "level": "UCE",
+   "code": "112",
+   "short_name": "ENG",
+   "name": "English Language",
+   "is_major": true,
+   "is_optional": false,
+   "papers": [
+    {
+     "paper_code": "112/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "456",
+   "short_name": "MTC",
+   "name": "Mathematics",
+   "is_major": true,
+   "is_optional": false,
+   "papers": [
+    {
+     "paper_code": "456/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "535",
+   "short_name": "PHY",
+   "name": "Physics",
+   "is_major": true,
+   "is_optional": false,
+   "papers": [
+    {
+     "paper_code": "535/1",
+     "paper_name": "Paper 1 (Theory)",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "535/2",
+     "paper_name": "Paper 2 (Practical)",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    },
+    {
+     "paper_code": "535/3",
+     "paper_name": "Paper 3 (Practical)",
+     "max_marks": 100,
+     "order": 3,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "545",
+   "short_name": "CHEM",
+   "name": "Chemistry",
+   "is_major": true,
+   "is_optional": false,
+   "papers": [
+    {
+     "paper_code": "545/1",
+     "paper_name": "Paper 1 (Theory)",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "545/2",
+     "paper_name": "Paper 2 (Practical)",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    },
+    {
+     "paper_code": "545/3",
+     "paper_name": "Paper 3 (Practical)",
+     "max_marks": 100,
+     "order": 3,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "553",
+   "short_name": "BIO",
+   "name": "Biology",
+   "is_major": true,
+   "is_optional": false,
+   "papers": [
+    {
+     "paper_code": "553/1",
+     "paper_name": "Paper 1 (Theory)",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "553/2",
+     "paper_name": "Paper 2 (Practical)",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    },
+    {
+     "paper_code": "553/3",
+     "paper_name": "Paper 3 (Practical)",
+     "max_marks": 100,
+     "order": 3,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "273",
+   "short_name": "GEO",
+   "name": "Geography",
+   "is_major": true,
+   "is_optional": false,
+   "papers": [
+    {
+     "paper_code": "273/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "241",
+   "short_name": "HPE",
+   "name": "History & Political Education",
+   "is_major": true,
+   "is_optional": false,
+   "papers": [
+    {
+     "paper_code": "241/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "223",
+   "short_name": "CRE",
+   "name": "Christian Religious Education",
+   "is_religion": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "223/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "225",
+   "short_name": "IRE",
+   "name": "Islamic Religious Education",
+   "is_religion": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "225/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "336",
+   "short_name": "KISW",
+   "name": "Kiswahili",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "336/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "336/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "845",
+   "short_name": "ENT",
+   "name": "Entrepreneurship",
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "845/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "555",
+   "short_name": "PE",
+   "name": "Physical Education",
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "555/1",
+     "paper_name": "Paper 1 (Theory)",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "527",
+   "short_name": "AGR",
+   "name": "Agriculture",
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "527/1",
+     "paper_name": "Paper 1 (Theory)",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "527/2",
+     "paper_name": "Paper 2 (Practical)",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "840",
+   "short_name": "ICT",
+   "name": "Information & Communication Technology",
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "840/1",
+     "paper_name": "Paper 1 (Theory)",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "840/2",
+     "paper_name": "Paper 2 (Practical)",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "208",
+   "short_name": "LIT",
+   "name": "Literature in English",
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "208/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "612",
+   "short_name": "ART",
+   "name": "Art & Design",
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "612/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "612/2",
+     "paper_name": "Paper 2 (Art Making)",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "621",
+   "short_name": "PA",
+   "name": "Performing Arts",
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "621/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "745",
+   "short_name": "TD",
+   "name": "Technology & Design",
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "745/1",
+     "paper_name": "Paper 1 (Theory)",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "745/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "662",
+   "short_name": "NFT",
+   "name": "Nutrition & Food Technology",
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "662/1",
+     "paper_name": "Paper 1 (Theory)",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "500",
+   "short_name": "GSC",
+   "name": "General Science",
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "500/1",
+     "paper_name": "Paper 1 (Physics)",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "500/2",
+     "paper_name": "Paper 2 (Chemistry)",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    },
+    {
+     "paper_code": "500/3",
+     "paper_name": "Paper 3 (Biology)",
+     "max_marks": 100,
+     "order": 3,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "301",
+   "short_name": "LAT",
+   "name": "Latin",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "301/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "309",
+   "short_name": "GER",
+   "name": "German",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "309/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "314",
+   "short_name": "FRE",
+   "name": "French",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "314/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "337",
+   "short_name": "ARB",
+   "name": "Arabic",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "337/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "396",
+   "short_name": "CHN",
+   "name": "Chinese",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "396/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "397",
+   "short_name": "USL",
+   "name": "Ugandan Sign Language",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "397/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "305",
+   "short_name": "ACL",
+   "name": "Leb Acoli",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "305/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "315",
+   "short_name": "LNG",
+   "name": "Leblango",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "315/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "325",
+   "short_name": "LGB",
+   "name": "Lugbarati",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "325/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "335",
+   "short_name": "LUG",
+   "name": "Luganda",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "335/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "345",
+   "short_name": "RNK",
+   "name": "Runyankore-Rukiga",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "345/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "355",
+   "short_name": "LUS",
+   "name": "Lusoga",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "355/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "365",
+   "short_name": "ATS",
+   "name": "Ateso",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "365/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "375",
+   "short_name": "DHP",
+   "name": "Dhopadhola",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "375/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "385",
+   "short_name": "RRT",
+   "name": "Runyoro-Rutooro",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "385/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UCE",
+   "code": "395",
+   "short_name": "LMS",
+   "name": "Lumasaaba",
+   "is_language": true,
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "395/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "S101",
+   "short_name": "GP",
+   "name": "General Paper",
+   "is_major": false,
+   "is_optional": false,
+   "papers": [
+    {
+     "paper_code": "S101/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "S475",
+   "short_name": "SMTC",
+   "name": "Subsidiary Mathematics",
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "S475/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "S850",
+   "short_name": "SICT",
+   "name": "Subsidiary ICT",
+   "is_major": false,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "S850/1",
+     "paper_name": "Paper 1 (Theory)",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "S850/2",
+     "paper_name": "Paper 2 (Practical)",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    },
+    {
+     "paper_code": "S850/3",
+     "paper_name": "Paper 3 (Practical)",
+     "max_marks": 100,
+     "order": 3,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P210",
+   "short_name": "HIST",
+   "name": "History",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P210/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P210/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P220",
+   "short_name": "ECON",
+   "name": "Economics",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P220/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P220/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P230",
+   "short_name": "ENT",
+   "name": "Entrepreneurship Education",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P230/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P230/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P235",
+   "short_name": "IRE",
+   "name": "Islamic Religious Education",
+   "is_major": true,
+   "is_optional": true,
+   "is_religion": true,
+   "papers": [
+    {
+     "paper_code": "P235/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P235/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P245",
+   "short_name": "CRE",
+   "name": "Christian Religious Education",
+   "is_major": true,
+   "is_optional": true,
+   "is_religion": true,
+   "papers": [
+    {
+     "paper_code": "P245/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P245/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P250",
+   "short_name": "GEO",
+   "name": "Geography",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P250/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P250/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P310",
+   "short_name": "LIT",
+   "name": "Literature in English",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P310/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P310/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P320",
+   "short_name": "KISW",
+   "name": "Kiswahili",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P320/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P320/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P425",
+   "short_name": "MATH",
+   "name": "Principal Mathematics",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P425/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P425/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P510",
+   "short_name": "PHY",
+   "name": "Physics",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P510/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P510/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P510/3",
+     "paper_name": "Paper 3 (Practical)",
+     "max_marks": 100,
+     "order": 3,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P515",
+   "short_name": "AGR",
+   "name": "Agriculture",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P515/1",
+     "paper_name": "Paper 1 (Theory)",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P515/2",
+     "paper_name": "Paper 2 (Practical)",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P525",
+   "short_name": "CHEM",
+   "name": "Chemistry",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P525/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P525/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P525/3",
+     "paper_name": "Paper 3 (Practical)",
+     "max_marks": 100,
+     "order": 3,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P530",
+   "short_name": "BIO",
+   "name": "Biology",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P530/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P530/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P530/3",
+     "paper_name": "Paper 3 (Practical)",
+     "max_marks": 100,
+     "order": 3,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P615",
+   "short_name": "ART",
+   "name": "Art & Design",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P615/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P615/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P620",
+   "short_name": "MUS",
+   "name": "Music",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P620/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P630",
+   "short_name": "CLT",
+   "name": "Clothing & Textiles",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P630/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P640",
+   "short_name": "FN",
+   "name": "Food & Nutrition",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P640/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P720",
+   "short_name": "TDR",
+   "name": "Technical Drawing",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P720/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P720/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P720/3",
+     "paper_name": "Paper 3",
+     "max_marks": 100,
+     "order": 3,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P730",
+   "short_name": "WDW",
+   "name": "Woodwork",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P730/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P740",
+   "short_name": "MTW",
+   "name": "Metalwork",
+   "is_major": true,
+   "is_optional": true,
+   "papers": [
+    {
+     "paper_code": "P740/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P330",
+   "short_name": "FRE",
+   "name": "French",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P330/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P340",
+   "short_name": "GER",
+   "name": "German",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P340/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P350",
+   "short_name": "LAT",
+   "name": "Latin",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P350/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P370",
+   "short_name": "ARB",
+   "name": "Arabic",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P370/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P372",
+   "short_name": "CHN",
+   "name": "Chinese",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P372/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P360",
+   "short_name": "LUG",
+   "name": "Luganda",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P360/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P360/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P361",
+   "short_name": "ACL",
+   "name": "Leb Acoli",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P361/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P361/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P362",
+   "short_name": "LNG",
+   "name": "Leblango",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P362/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P362/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P363",
+   "short_name": "LGB",
+   "name": "Lugbarati",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P363/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P363/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P364",
+   "short_name": "RNK",
+   "name": "Runyankore-Rukiga",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P364/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P364/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P366",
+   "short_name": "LUS",
+   "name": "Lusoga",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P366/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P366/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P367",
+   "short_name": "ATS",
+   "name": "Ateso",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P367/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P367/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P368",
+   "short_name": "DHP",
+   "name": "Dhopadhola",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P368/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P368/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P369",
+   "short_name": "RRT",
+   "name": "Runyoro-Rutooro",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P369/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P369/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  },
+  {
+   "level": "UACE",
+   "code": "P371",
+   "short_name": "LMS",
+   "name": "Lumasaaba",
+   "is_major": true,
+   "is_optional": true,
+   "is_language": true,
+   "papers": [
+    {
+     "paper_code": "P371/1",
+     "paper_name": "Paper 1",
+     "max_marks": 100,
+     "order": 1,
+     "compulsory": true
+    },
+    {
+     "paper_code": "P371/2",
+     "paper_name": "Paper 2",
+     "max_marks": 100,
+     "order": 2,
+     "compulsory": true
+    }
+   ]
+  }
+ ]
+}

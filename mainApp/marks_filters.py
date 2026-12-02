@@ -173,7 +173,7 @@ class MarksFilterOptions:
                 subj_qs = subj_qs.filter(id__in=subj_allocs.filter(papers__isnull=False).values("subject_id"))
         else:
             subj_allocs = None
-            subj_qs = Subject.objects.filter(level_id=klass.level_id) if klass.level_id else Subject.objects.none()
+            subj_qs = Subject.objects.offered().filter(level_id=klass.level_id) if klass.level_id else Subject.objects.none()
             if self.exam_applies_to == "PAPER":
                 subj_qs = subj_qs.filter(papers__isnull=False)
         subj_qs = subj_qs.distinct().order_by("name")

@@ -37,9 +37,10 @@ def current_term_for_school(school):
         return term
     Term = apps.get_model("mainApp", "Term")
     today = timezone.localdate()
+    terms = Term.objects.for_school(school) if school else Term.objects.all()
     return (
-        Term.objects.filter(is_current=True).order_by("-start_date").first()
-        or Term.objects.filter(start_date__lte=today, end_date__gte=today).first()
+        terms.filter(is_current=True).order_by("-start_date").first()
+        or terms.filter(start_date__lte=today, end_date__gte=today).first()
     )
 
 

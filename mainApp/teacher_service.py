@@ -418,7 +418,7 @@ def workload_report(academic_year=None):
         teachers.append(row)
 
     subjects_by_level = defaultdict(list)
-    for s in Subject.objects.all().order_by("name"):
+    for s in Subject.objects.offered().order_by("name"):
         subjects_by_level[s.level_id].append(s)
 
     gaps = []

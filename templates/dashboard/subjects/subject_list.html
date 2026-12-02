@@ -2,125 +2,164 @@
 {% load static %}
 
 {% block content %}
-<div class="page-header mb-3 d-flex align-items-center justify-content-between">
-  <div>
+<style>
+  .subj-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .75rem;border:1px solid #dee2e6;border-radius:999px;
+    background:#fff;color:#495057;font-size:.85rem;margin:0 .4rem .4rem 0;text-decoration:none}
+  .subj-chip:hover{text-decoration:none;border-color:#28a745;color:#28a745}
+  .subj-chip.active{background:#28a745;border-color:#28a745;color:#fff}
+  .subj-chip .n{font-weight:600}
+  .subj-kind{font-size:.7rem;letter-spacing:.02em}
+  .subj-empty{border:2px dashed #dee2e6;border-radius:.5rem;padding:2.5rem 1rem;text-align:center}
+  .subj-empty .fa-book-open{font-size:2.2rem;color:#28a745;opacity:.8}
+</style>
+
+<div class="page-header mb-3 d-flex align-items-center justify-content-between flex-wrap">
+  <div class="mb-2">
     <h3 class="page-title mb-0"><i class="fas fa-book"></i> Subjects</h3>
-    <small class="text-muted">Manage subjects and papers</small>
+    <small class="text-muted">
+      {% if on_platform %}
+        Standard subject list (UNEB). Schools import their subjects from this list.
+      {% else %}
+        Subjects taught at {{ school.name }}
+        {% if levels %}&middot; {% for lv in levels %}{{ lv.code }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+      {% endif %}
+    </small>
   </div>
-  <div>
-    <a href="{% url 'subject_enroll_step1' %}" class="btn btn-outline-success btn-sm">
-      <i class="fas fa-plus mr-1"></i> Add Subject
+  <div class="mb-2">
+    {% if not on_platform %}
+      <a href="{% url 'subject_import' %}" class="btn btn-success btn-sm">
+        <i class="fas fa-file-import mr-1"></i> Import subjects
+        {% if importable_left %}<span class="badge badge-light ml-1">{{ importable_left }} available</span>{% endif %}
+      </a>
+    {% endif %}
+    <a href="{% url 'subject_enroll_step1' %}?new=1" class="btn btn-outline-success btn-sm">
+      <i class="fas fa-plus mr-1"></i> {% if on_platform %}Add standard subject{% else %}Add own subject{% endif %}
     </a>
   </div>
 </div>
 
-<!-- Filters -->
-<div class="card mb-3">
-  <div class="card-body">
-    <form method="get" class="row">
-      <div class="col-md-4 mb-2">
-        <label class="small text-muted mb-1">Education Level</label>
-        <select name="level" class="form-control">
-          <option value="">All allowed levels</option>
-          {% for lvl in levels %}
-            <option value="{{ lvl.id }}" {% if selected_level == lvl.id %}selected{% endif %}>
-              {{ lvl.name }}
-            </option>
-          {% endfor %}
-        </select>
-      </div>
-
-      <div class="col-md-5 mb-2">
-        <label class="small text-muted mb-1">Quick Search (optional)</label>
-        <input type="text" name="q" class="form-control" placeholder="Search code, name, short name..."
-               value="{{ q }}">
-      </div>
-
-      <div class="col-md-3 mb-2 d-flex align-items-end">
-        <button class="btn btn-outline-success mr-2" type="submit">
-          <i class="fas fa-filter mr-1"></i> Apply
-        </button>
-        <a class="btn btn-light" href="{% url 'subject_list' %}">
-          Reset
+{% if not on_platform and total == 0 %}
+  <div class="card">
+    <div class="card-body">
+      <div class="subj-empty">
+        <i class="fas fa-book-open mb-3"></i>
+        <h5 class="mb-1">Your school has no subjects yet</h5>
+        <p class="text-muted mb-3">
+          Pick the subjects you teach from the standard UNEB list in one go,
+          then add any extra ones your school offers (e.g. a local or foreign language).
+        </p>
+        <a href="{% url 'subject_import' %}" class="btn btn-success">
+          <i class="fas fa-file-import mr-1"></i> Import subjects
         </a>
+        <a href="{% url 'subject_enroll_step1' %}?new=1" class="btn btn-link">or add one yourself</a>
       </div>
+    </div>
+  </div>
+{% else %}
+
+<div class="card mb-3">
+  <div class="card-body pb-2">
+    <div class="d-flex flex-wrap align-items-center mb-2">
+      <a class="subj-chip {% if not selected_level %}active{% endif %}" href="?{% if kind %}kind={{ kind }}{% endif %}">
+        All levels <span class="n">{{ total }}</span>
+      </a>
+      {% for st in level_stats %}
+        <a class="subj-chip {% if selected_level == st.level.id %}active{% endif %}"
+           href="?level={{ st.level.id }}{% if kind %}&kind={{ kind }}{% endif %}">
+          {{ st.level.code }} <span class="n">{{ st.count }}</span>
+        </a>
+      {% endfor %}
+      {% if not on_platform and own_count %}
+        <span class="mx-2 text-muted">|</span>
+        <a class="subj-chip {% if kind == 'standard' %}active{% endif %}" href="?kind=standard{% if selected_level %}&level={{ selected_level }}{% endif %}">Standard</a>
+        <a class="subj-chip {% if kind == 'own' %}active{% endif %}" href="?kind=own{% if selected_level %}&level={{ selected_level }}{% endif %}">
+          Our own <span class="n">{{ own_count }}</span>
+        </a>
+      {% endif %}
+    </div>
+    <form method="get" class="form-inline">
+      {% if selected_level %}<input type="hidden" name="level" value="{{ selected_level }}">{% endif %}
+      {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+      <input type="text" name="q" class="form-control form-control-sm mr-2 mb-2" style="min-width:240px"
+             placeholder="Search name or code..." value="{{ q }}" aria-label="Search subjects">
+      <button class="btn btn-outline-success btn-sm mb-2" type="submit"><i class="fas fa-search"></i> Search</button>
+      {% if q or selected_level or kind %}<a class="btn btn-link btn-sm mb-2" href="{% url 'subject_list' %}">Clear</a>{% endif %}
     </form>
   </div>
 </div>
 
-<!-- Table -->
 <div class="card">
   <div class="card-body table-responsive">
-    <table id="subjectsTable" class="table table-sm table-bordered table-hover">
+    <table id="subjectsTable" class="table table-sm table-hover mb-0">
       <thead class="thead-light">
         <tr>
           <th>Code</th>
-          <th>Name</th>
-          <th>Short</th>
+          <th>Subject</th>
           <th>Level</th>
-          <th style="width:190px;">Actions</th>
+          <th class="text-center">Papers</th>
+          <th>Type</th>
+          {% if on_platform %}<th class="text-center">Schools</th>{% endif %}
+          <th class="text-right" style="width:150px;">Actions</th>
         </tr>
       </thead>
       <tbody>
         {% for s in subjects %}
           <tr>
-            <td>{{ s.code }}</td>
-            <td>{{ s.name }}</td>
-            <td>{{ s.short_name }}</td>
-            <td>{{ s.level }}</td>
+            <td class="text-nowrap"><strong>{{ s.code }}</strong></td>
             <td>
-              <a href="{% url 'subject_detail' s.id %}" class="btn btn-sm btn-outline-primary">
-                <i class="fas fa-eye"></i> View
-              </a>
-
-              <a href="{% url 'subject_edit' s.id %}" class="btn btn-sm btn-outline-info">
-                <i class="fas fa-edit"></i>
-              </a>
-
-              <a href="{% url 'subject_delete' s.id %}" class="btn btn-sm btn-outline-danger">
-                <i class="fas fa-trash"></i>
-              </a>
+              <a href="{% url 'subject_detail' s.id %}">{{ s.name }}</a>
+              <div class="small text-muted">{{ s.short_name }}</div>
+            </td>
+            <td>{{ s.level.code }}</td>
+            <td class="text-center">{% if s.level.code == "PLE" %}<span class="text-muted">&ndash;</span>{% else %}{{ s.paper_count }}{% endif %}</td>
+            <td>
+              {% if s.school_id %}
+                <span class="badge badge-warning subj-kind">OUR OWN</span>
+              {% else %}
+                <span class="badge badge-light border subj-kind">STANDARD</span>
+              {% endif %}
+              {% if s.is_optional %}<span class="badge badge-info subj-kind">Optional</span>{% else %}<span class="badge badge-primary subj-kind">Core</span>{% endif %}
+              {% if s.is_language %}<span class="badge badge-secondary subj-kind">Language</span>{% endif %}
+            </td>
+            {% if on_platform %}<td class="text-center">{{ s.school_count }}</td>{% endif %}
+            <td class="text-right text-nowrap">
+              <a href="{% url 'subject_detail' s.id %}" class="btn btn-sm btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
+              {% if on_platform or s.school_id %}
+                <a href="{% url 'subject_edit' s.id %}" class="btn btn-sm btn-outline-info" title="Edit"><i class="fas fa-edit"></i></a>
+                <a href="{% url 'subject_delete' s.id %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></a>
+              {% else %}
+                <form method="post" action="{% url 'subject_remove' s.id %}" class="d-inline"
+                      onsubmit="return confirm('Remove {{ s.name|escapejs }} from your school\'s subjects? You can import it again later.');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-secondary" title="Remove from our subjects">
+                    <i class="fas fa-minus-circle"></i>
+                  </button>
+                </form>
+              {% endif %}
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="5" class="text-center text-muted">No subjects found.</td></tr>
+          <tr><td colspan="{% if on_platform %}7{% else %}6{% endif %}" class="text-center text-muted py-4">No subjects match.</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
+{% endif %}
 {% endblock %}
 
 {% block extrajs %}
-<!-- DataTables (Bootstrap 4) -->
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap4.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap4.min.css">
-
 <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap4.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap4.min.js"></script>
-
 <script>
   (function(){
-    const tableEl = document.getElementById("subjectsTable");
-    if(!tableEl) return;
-
-    // If DataTables is already loaded
     if (typeof $ === "undefined" || !$.fn.DataTable) return;
-
-    $("#subjectsTable").DataTable({
-      responsive: true,
-      pageLength: 10,
-      lengthMenu: [10, 25, 50, 100],
-      order: [[1, "asc"]], // sort by Name
-      columnDefs: [
-        { orderable: false, targets: [4] } // actions not sortable
-      ],
-      language: {
-        search: "Table search:",
-        searchPlaceholder: "Type to search in table..."
-      }
+    var t = document.getElementById("subjectsTable");
+    if (!t || t.querySelectorAll("tbody tr td[colspan]").length) return;
+    $(t).DataTable({
+      pageLength: 25, lengthMenu: [10, 25, 50, 100], searching: false, order: [],
+      columnDefs: [{ orderable: false, targets: -1 }]
     });
   })();
 </script>

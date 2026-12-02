@@ -557,8 +557,11 @@ def mapping_problems(mapping, batch):
         problems.append("Match the residence column, or choose a default residence.")
     if "date_of_birth" not in mapping and not batch.allow_missing_dob:
         problems.append("Match the date of birth column, or allow missing dates of birth.")
-    if "class_name" not in mapping and not batch.current_class_id:
-        problems.append("Match the class column, or choose one class for the whole file.")
+    if batch.is_one_class:
+        pass  # class comes from the upload page; a class column is only checked against it
+    elif "class_name" not in mapping:
+        problems.append("Match the class column. This import takes each learner's class from the file. "
+                        "(To put everyone in one class, upload again and choose 'All learners go into one class'.)")
     used = [h for h in mapping.values() if h]
     if len(used) != len(set(used)):
         problems.append("Each file column can only be matched to one field.")
@@ -724,21 +727,36 @@ def validate_row(row, batch, ctx):
     stream_text = row.stream_name
     row.resolved_class = None
     row.resolved_stream = None
-    if class_text:
+    if batch.is_one_class:
+        # The class chosen on the upload page always wins. A class/stream in the file is
+        # only compared, so a mismatch is visible before importing.
+        chosen = batch.current_class
+        row.resolved_class = chosen
+        row.resolved_stream = batch.stream
+        if class_text:
+            file_cls, _err = ctx.class_index.find_class(class_text)
+            if file_cls is None and " " in class_text:  # e.g. "S3 East" in one cell
+                file_cls, _s, _e = ctx.class_index.resolve(class_text, "")
+            if file_cls is None or file_cls.pk != chosen.pk:
+                warnings.append(f"The file says class '{class_text}', but this import puts every learner "
+                                f"in {chosen.name}.")
+        if stream_text:
+            if batch.stream_id:
+                if stream_key(stream_text) != stream_key(batch.stream.name):
+                    warnings.append(f"The file says stream '{stream_text}', but this import puts every learner "
+                                    f"in {chosen.name} / {batch.stream.name}.")
+            else:
+                stream, err = ctx.class_index.find_stream(chosen, stream_text)
+                if err:
+                    errors.append(err)
+                row.resolved_stream = stream
+    elif class_text:
         cls, stream, err = ctx.class_index.resolve(class_text, stream_text)
         if err:
             errors.append(err)
         row.resolved_class, row.resolved_stream = cls, stream
-    elif batch.current_class_id:
-        row.resolved_class = batch.current_class
-        row.resolved_stream = batch.stream
-        if stream_text:
-            stream, err = ctx.class_index.find_stream(batch.current_class, stream_text)
-            if err:
-                errors.append(err)
-            row.resolved_stream = stream
     else:
-        errors.append("Class is required.")
+        errors.append("Class is required. Fill the class column for this learner.")
 
     if not (row.parent1_name or row.parent1_phone or row.parent2_name or row.parent2_phone
             or row.emergency_contact_phone):
@@ -1212,12 +1230,15 @@ REQUIRED_FILL = PatternFill("solid", fgColor="C00000")
 HEADER_FONT = Font(bold=True, color="FFFFFF")
 
 
-def build_template_workbook(school):
+def build_template_workbook(school, one_class=None):
+    """``one_class``: a Class means the file is for that class only, so the class and
+    stream columns are left out. None gives the whole-school template with them."""
     wb = Workbook()
     ws = wb.active
     ws.title = TEMPLATE_SHEET
+    columns = [k for k in TEMPLATE_COLUMNS if not (one_class and k in ("class_name", "stream_name"))]
 
-    for col, key in enumerate(TEMPLATE_COLUMNS, start=1):
+    for col, key in enumerate(columns, start=1):
         c = ws.cell(row=1, column=col, value=key)
         c.font = HEADER_FONT
         c.fill = REQUIRED_FILL if key in TEMPLATE_REQUIRED else HEADER_FILL
@@ -1226,7 +1247,7 @@ def build_template_workbook(school):
         ws.column_dimensions[c.column_letter].width = max(14, len(key) + 4)
     ws.freeze_panes = "A2"
 
-    col_of = {k: i + 1 for i, k in enumerate(TEMPLATE_COLUMNS)}
+    col_of = {k: i + 1 for i, k in enumerate(columns)}
 
     def letter(key):
         return ws.cell(row=1, column=col_of[key]).column_letter
@@ -1244,16 +1265,31 @@ def build_template_workbook(school):
         for r in range(2, 5001):
             ws.cell(row=r, column=col_of[key]).number_format = "@"  # keep leading zeros
 
-    # Classes sheet so schools type class names that the system will recognise
-    wc = wb.create_sheet("Classes")
-    wc.append(["Level", "Class", "Streams"])
-    for c in wc[1]:
-        c.font = HEADER_FONT
-        c.fill = HEADER_FILL
-    for cls in Class.objects.filter(school=school).select_related("level").prefetch_related("streams"):
-        wc.append([cls.level.name, cls.name, ", ".join(s.name for s in cls.streams.all())])
-    for col, width in (("A", 30), ("B", 18), ("C", 40)):
-        wc.column_dimensions[col].width = width
+    if not one_class:
+        # Classes sheet so schools type class names that the system will recognise
+        wc = wb.create_sheet("Classes")
+        wc.append(["Level", "Class", "Streams"])
+        for c in wc[1]:
+            c.font = HEADER_FONT
+            c.fill = HEADER_FILL
+        for cls in Class.objects.filter(school=school).select_related("level").prefetch_related("streams"):
+            wc.append([cls.level.name, cls.name, ", ".join(s.name for s in cls.streams.all())])
+        for col, width in (("A", 30), ("B", 18), ("C", 40)):
+            wc.column_dimensions[col].width = width
+
+    if one_class:
+        placement_lines = [
+            (f"This template is for ONE class: {one_class.name}.", True),
+            ("There is no class or stream column. On the upload page choose "
+             "'All learners go into one class' and pick the class (and stream, if any).", False),
+        ]
+    else:
+        placement_lines = [
+            ("This template is for learners in DIFFERENT classes.", True),
+            ("Fill the class_name column for every learner (stream_name if the class has streams). "
+             "On the upload page choose 'Learners are in different classes'.", False),
+            ("Class: type it as listed on the 'Classes' sheet (S1, S.1 and Senior One are all understood).", False),
+        ]
 
     wi = wb.create_sheet("Instructions", 0)
     lines = [
@@ -1263,8 +1299,9 @@ def build_template_workbook(school):
         ("Red columns are required. Blue columns are optional.", False),
         ("You can also upload your own register without this template: you will match its columns on the next screen.", False),
         ("", False),
+        *placement_lines,
+        ("", False),
         ("Tips", True),
-        ("Class: type it as listed on the 'Classes' sheet (S1, S.1 and Senior One are all understood).", False),
         ("Admission number: keep your existing numbers. Leave blank and the system creates one.", False),
         ("Phone numbers: any format works, e.g. 0772123456, 772123456 or +256772123456.", False),
         ("Two phone numbers in one cell (0772.../0701...): the second is saved as the alternate number.", False),
@@ -1281,7 +1318,7 @@ def build_template_workbook(school):
     wi.append(["Column", "Required", "What to enter"])
     for c in wi[wi.max_row]:
         c.font = Font(bold=True)
-    for key in TEMPLATE_COLUMNS:
+    for key in columns:
         f = FIELD_BY_KEY[key]
         wi.append([key, "Yes" if key in TEMPLATE_REQUIRED else "No", f.help or f.label])
     wi.column_dimensions["A"].width = 32

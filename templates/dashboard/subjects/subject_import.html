@@ -1,0 +1,141 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<style>
+  .imp-bar{position:sticky;top:70px;z-index:20;background:#fff;border:1px solid #e3e6ea;border-radius:.5rem;
+    padding:.75rem 1rem;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+  .imp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.6rem}
+  .imp-tile{display:flex;align-items:flex-start;gap:.6rem;border:1px solid #dee2e6;border-radius:.45rem;padding:.6rem .7rem;
+    cursor:pointer;background:#fff;margin:0;transition:border-color .12s, background .12s}
+  .imp-tile:hover{border-color:#28a745}
+  .imp-tile input{margin-top:.2rem;width:1.05rem;height:1.05rem;flex:0 0 auto}
+  .imp-tile.is-checked{border-color:#28a745;background:#f1faf3}
+  .imp-tile.is-added{background:#f8f9fa;cursor:default;opacity:.75}
+  .imp-tile .nm{font-weight:600;line-height:1.2}
+  .imp-tile .meta{font-size:.78rem;color:#6c757d}
+  .imp-sec{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:#6c757d;margin:1rem 0 .5rem;
+    display:flex;align-items:center;justify-content:space-between}
+  .imp-sec button{font-size:.78rem;padding:0}
+  .imp-hidden{display:none!important}
+</style>
+
+<div class="page-header mb-3 d-flex align-items-center justify-content-between flex-wrap">
+  <div class="mb-2">
+    <h3 class="page-title mb-0"><i class="fas fa-file-import"></i> Import Subjects</h3>
+    <small class="text-muted">Tick the subjects {{ school.name }} teaches. Papers come with them.</small>
+  </div>
+  <a href="{% url 'subject_list' %}" class="btn btn-outline-success btn-sm mb-2"><i class="fas fa-arrow-left mr-1"></i> Back to Subjects</a>
+</div>
+
+{% if catalogue_empty %}
+  <div class="alert alert-warning">
+    The standard subject list for your levels is empty. Muzadi support needs to load it first
+    (<code>python manage.py load_subject_catalogue</code>). Meanwhile you can
+    <a href="{% url 'subject_enroll_step1' %}?new=1">add your own subjects</a>.
+  </div>
+{% else %}
+
+<form method="post" id="importForm">
+  {% csrf_token %}
+
+  <div class="imp-bar mb-3 d-flex flex-wrap align-items-center">
+    <input type="search" id="impSearch" class="form-control form-control-sm mr-2 mb-1" style="max-width:260px"
+           placeholder="Find a subject or code..." aria-label="Find a subject">
+    <button type="button" class="btn btn-sm btn-light border mr-2 mb-1" id="impCore">
+      <i class="fas fa-check-double mr-1"></i> Tick all core
+    </button>
+    <button type="button" class="btn btn-sm btn-link mr-auto mb-1" id="impNone">Clear</button>
+    <span class="mr-3 mb-1 small text-muted"><strong id="impCount">0</strong> selected</span>
+    <button type="submit" class="btn btn-success btn-sm mb-1" id="impSubmit" disabled>
+      <i class="fas fa-file-import mr-1"></i> Import selected
+    </button>
+  </div>
+
+  {% for g in groups %}
+    <div class="card mb-3 imp-level">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between flex-wrap">
+          <h5 class="mb-0">{{ g.level.name }} <small class="text-muted">({{ g.level.code }})</small></h5>
+          <small class="text-muted">{{ g.added }} of {{ g.total }} already on your list</small>
+        </div>
+
+        {% if g.core %}
+          <div class="imp-sec"><span>Core / compulsory</span>
+            <button type="button" class="btn btn-link imp-all" data-target="core-{{ g.level.id }}">Tick all</button></div>
+          <div class="imp-grid" id="core-{{ g.level.id }}">
+            {% for s in g.core %}{% include "dashboard/subjects/_import_tile.html" with s=s core=1 %}{% endfor %}
+          </div>
+        {% endif %}
+
+        {% if g.electives %}
+          <div class="imp-sec"><span>Electives</span>
+            <button type="button" class="btn btn-link imp-all" data-target="el-{{ g.level.id }}">Tick all</button></div>
+          <div class="imp-grid" id="el-{{ g.level.id }}">
+            {% for s in g.electives %}{% include "dashboard/subjects/_import_tile.html" with s=s %}{% endfor %}
+          </div>
+        {% endif %}
+
+        {% if g.languages %}
+          <div class="imp-sec"><span>Languages</span></div>
+          <div class="imp-grid">
+            {% for s in g.languages %}{% include "dashboard/subjects/_import_tile.html" with s=s %}{% endfor %}
+          </div>
+        {% endif %}
+
+        {% if not g.total %}<p class="text-muted mb-0 mt-2">No standard subjects for this level yet.</p>{% endif %}
+      </div>
+    </div>
+  {% endfor %}
+
+  <div class="text-muted small mb-4">
+    Don't see a subject? <a href="{% url 'subject_enroll_step1' %}?new=1">Add your own</a> - only your school will see it.
+  </div>
+</form>
+{% endif %}
+{% endblock %}
+
+{% block extrajs %}
+<script>
+(function () {
+  var form = document.getElementById("importForm");
+  if (!form) return;
+  var boxes = Array.prototype.slice.call(form.querySelectorAll("input[name=subjects]"));
+  var count = document.getElementById("impCount"), submit = document.getElementById("impSubmit");
+
+  function refresh() {
+    var n = 0;
+    boxes.forEach(function (b) {
+      b.closest(".imp-tile").classList.toggle("is-checked", b.checked);
+      if (b.checked) n++;
+    });
+    count.textContent = n;
+    submit.disabled = n === 0;
+    submit.innerHTML = '<i class="fas fa-file-import mr-1"></i> Import ' + (n ? n + " subject" + (n === 1 ? "" : "s") : "selected");
+  }
+  function visible(b) { return !b.closest(".imp-tile").classList.contains("imp-hidden"); }
+
+  boxes.forEach(function (b) { b.addEventListener("change", refresh); });
+  document.getElementById("impCore").addEventListener("click", function () {
+    boxes.forEach(function (b) { if (b.dataset.core === "1") b.checked = true; }); refresh();
+  });
+  document.getElementById("impNone").addEventListener("click", function () {
+    boxes.forEach(function (b) { b.checked = false; }); refresh();
+  });
+  Array.prototype.forEach.call(form.querySelectorAll(".imp-all"), function (btn) {
+    btn.addEventListener("click", function () {
+      var grid = document.getElementById(btn.dataset.target);
+      Array.prototype.forEach.call(grid.querySelectorAll("input[name=subjects]"), function (b) { if (visible(b)) b.checked = true; });
+      refresh();
+    });
+  });
+  document.getElementById("impSearch").addEventListener("input", function (e) {
+    var q = e.target.value.trim().toLowerCase();
+    Array.prototype.forEach.call(form.querySelectorAll(".imp-tile"), function (t) {
+      t.classList.toggle("imp-hidden", q && t.dataset.search.indexOf(q) === -1);
+    });
+  });
+  form.addEventListener("submit", function () { submit.disabled = true; });
+  refresh();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,242 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+{% block content %}
+
+<div class="page-header mb-3 d-flex justify-content-between align-items-center flex-wrap">
+  <div>
+    <h3 class="page-title mb-0"><i class="fas fa-percent"></i> {{ title }}</h3>
+    <small class="text-muted">Give the same discount to many students at once</small>
+  </div>
+  <a href="{% url 'fees_collect' %}" class="btn btn-outline-secondary btn-sm mt-2 mt-md-0">
+    <i class="fas fa-arrow-left mr-1"></i> Collect Fees
+  </a>
+</div>
+
+{# ---------- Step 1: choose students and the discount ---------- #}
+<form method="get" id="bd-filter">
+  <div class="card mb-3">
+    <div class="card-header"><strong>1. Who gets the discount, and how much</strong></div>
+    <div class="card-body">
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="row">
+        <div class="col-md-3 col-6">
+          <div class="form-group">
+            <label>Academic Year <span class="text-danger">*</span></label>
+            {{ form.academic_year }}
+            {% if form.academic_year.errors %}<div class="text-danger small">{{ form.academic_year.errors|striptags }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="form-group">
+            <label>Term <span class="text-danger">*</span></label>
+            {{ form.term }}
+            {% if form.term.errors %}<div class="text-danger small">{{ form.term.errors|striptags }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="form-group">
+            <label>Class <span class="text-danger">*</span></label>
+            {{ form.class_ref }}
+            {% if form.class_ref.errors %}<div class="text-danger small">{{ form.class_ref.errors|striptags }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="form-group">
+            <label>Stream</label>
+            {{ form.stream }}
+            <small class="text-muted">Blank = whole class</small>
+          </div>
+        </div>
+
+        <div class="col-md-3 col-6">
+          <div class="form-group">
+            <label>Fee <span class="text-danger">*</span></label>
+            {{ form.fee_category }}
+            {% if form.fee_category.errors %}<div class="text-danger small">{{ form.fee_category.errors|striptags }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="form-group">
+            <label>Discount type <span class="text-danger">*</span></label>
+            {{ form.discount_type }}
+          </div>
+        </div>
+        <div class="col-md-2 col-6">
+          <div class="form-group">
+            <label><span id="bd-value-label">Discount</span> <span class="text-danger">*</span></label>
+            {{ form.value }}
+            {% if form.value.errors %}<div class="text-danger small">{{ form.value.errors|striptags }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="col-md-4 col-12">
+          <div class="form-group">
+            <label>Reason <span class="text-danger">*</span></label>
+            {{ form.reason }}
+            {% if form.reason.errors %}<div class="text-danger small">{{ form.reason.errors|striptags }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+      <small class="text-muted d-block">
+        A percentage is worked out on each student's fee as billed and rounded to whole shillings.
+        No student gets more than what they still owe on that fee.
+      </small>
+    </div>
+    <div class="card-footer">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-search mr-1"></i> Show students
+      </button>
+    </div>
+  </div>
+</form>
+
+{# ---------- Step 2: check the list and apply ---------- #}
+{% if rows is not None %}
+<form method="post" id="bd-apply">
+  {% csrf_token %}
+  {% for field in form %}<input type="hidden" name="{{ field.html_name }}" value="{{ field.value|default_if_none:'' }}">{% endfor %}
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+      <strong>2. Check the list, untick anyone who should not get it</strong>
+      <span class="small text-muted">{{ totals.students }} student{{ totals.students|pluralize }} with this fee</span>
+    </div>
+
+    {% if not rows %}
+      <div class="card-body">
+        <div class="alert alert-secondary mb-0">
+          No student in this class{% if form.cleaned_data.stream %}/stream{% endif %} has
+          <strong>{{ form.cleaned_data.fee_category.name }}</strong> charged for
+          <strong>{{ form.cleaned_data.term }}</strong>. Generate the fees for this term first.
+        </div>
+      </div>
+    {% else %}
+      {% if totals.already %}
+        <div class="alert alert-warning m-3 mb-0">
+          <i class="fas fa-exclamation-triangle mr-1"></i>
+          {{ totals.already }} student{{ totals.already|pluralize }} already ha{{ totals.already|pluralize:"s,ve" }}
+          a discount on this fee, so {{ totals.already|pluralize:"is,are" }} unticked. Tick them only if they should get another one.
+        </div>
+      {% endif %}
+      {% if not is_admin and threshold is not None %}
+        <div class="alert alert-info m-3 mb-0">
+          <i class="fas fa-info-circle mr-1"></i>
+          Discounts above UGX {{ threshold|floatformat:0|intcomma }} per student will wait for an admin to approve them.
+        </div>
+      {% endif %}
+
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead>
+            <tr>
+              <th style="width:36px"><input type="checkbox" id="bd-all" title="Tick / untick all"></th>
+              <th>Adm. No</th>
+              <th>Student</th>
+              <th class="d-none d-md-table-cell">Stream</th>
+              <th class="text-right">Fee</th>
+              <th class="text-right">Owing now</th>
+              <th class="text-right">Discount</th>
+              <th class="text-right">Owing after</th>
+              <th class="d-none d-md-table-cell">Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+            <tr class="{% if not r.can_apply %}text-muted{% endif %}">
+              <td>
+                {% if r.can_apply %}
+                  <input type="checkbox" class="bd-row" name="charge_ids" value="{{ r.charge.pk }}"
+                         data-discount="{{ r.discount|floatformat:0 }}" {% if r.selected %}checked{% endif %}>
+                {% endif %}
+              </td>
+              <td>{{ r.student.admission_number|default:"-" }}</td>
+              <td>
+                <a href="{% url 'student_fee_charge_detail' r.charge.pk %}" target="_blank">{{ r.student.name|default:r.student }}</a>
+                {% if r.already_discounted %}<span class="badge badge-warning ml-1">has discount</span>{% endif %}
+              </td>
+              <td class="d-none d-md-table-cell">{{ r.student.stream.name|default:"-" }}</td>
+              <td class="text-right">{{ r.charge.amount|floatformat:0|intcomma }}</td>
+              <td class="text-right">{{ r.charge.balance|floatformat:0|intcomma }}</td>
+              <td class="text-right {% if r.can_apply %}text-success font-weight-bold{% endif %}">
+                {% if r.can_apply %}- {{ r.discount|floatformat:0|intcomma }}{% else %}-{% endif %}
+              </td>
+              <td class="text-right">{{ r.new_balance|floatformat:0|intcomma }}</td>
+              <td class="d-none d-md-table-cell small">{{ r.note }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-footer d-flex justify-content-between align-items-center flex-wrap">
+        <div class="mb-2 mb-md-0">
+          <strong id="bd-count">{{ totals.selected }}</strong> ticked &middot;
+          total discount <strong>UGX <span id="bd-total">{{ totals.discount|floatformat:0|intcomma }}</span></strong>
+        </div>
+        <button type="submit" class="btn btn-success" id="bd-submit"
+                onclick="return confirm('Give this discount to the ticked students?');">
+          <i class="fas fa-check mr-1"></i> Apply discount
+        </button>
+      </div>
+    {% endif %}
+  </div>
+</form>
+{% endif %}
+
+{% endblock %}
+
+{% block extrajs %}
+<script>
+  $(function () {
+    const initialTerm = "{{ form.term.value|default:'' }}";
+    const initialStream = "{{ form.stream.value|default:'' }}";
+
+    function fill($sel, url, params, selectedValue) {
+      $sel.empty().append('<option value="">---------</option>');
+      $.getJSON(url, params, function (data) {
+        (data.results || []).forEach(function (item) {
+          const opt = $('<option>').val(item.id).text(item.text || item.name);
+          if (selectedValue && String(selectedValue) === String(item.id)) opt.prop('selected', true);
+          $sel.append(opt);
+        });
+      });
+    }
+    function loadTerms(yearId, selected) {
+      if (!yearId) { $('#id_term').empty().append('<option value="">---------</option>'); return; }
+      fill($('#id_term'), "{% url 'ajax_terms' %}", { year_id: yearId }, selected);
+    }
+    function loadStreams(classId, selected) {
+      if (!classId) { $('#id_stream').empty().append('<option value="">---------</option>'); return; }
+      fill($('#id_stream'), "{% url 'ajax_streams_by_class' %}", { class_id: classId }, selected);
+    }
+    $('#id_academic_year').on('change', function () { loadTerms($(this).val()); });
+    $('#id_class_ref').on('change', function () { loadStreams($(this).val()); });
+    if ($('#id_academic_year').val()) loadTerms($('#id_academic_year').val(), initialTerm);
+    if ($('#id_class_ref').val()) loadStreams($('#id_class_ref').val(), initialStream);
+
+    function updateLabel() {
+      const pct = $('#id_discount_type').val() === 'PERCENT';
+      $('#bd-value-label').text(pct ? 'Discount (%)' : 'Discount (UGX)');
+      $('#id_value').attr('max', pct ? 100 : null);
+    }
+    $('#id_discount_type').on('change', updateLabel);
+    updateLabel();
+
+    // Changing the filters after "Show students" means the list below is out of date.
+    $('#bd-filter').on('change input', ':input', function () {
+      $('#bd-submit').prop('disabled', true).attr('title', 'Click "Show students" again first');
+    });
+
+    function recount() {
+      let n = 0, total = 0;
+      $('.bd-row:checked').each(function () { n++; total += Number($(this).data('discount')) || 0; });
+      $('#bd-count').text(n);
+      $('#bd-total').text(total.toLocaleString('en-US'));
+      const all = $('.bd-row').length;
+      $('#bd-all').prop('checked', all > 0 && n === all).prop('indeterminate', n > 0 && n < all);
+    }
+    $('#bd-all').on('change', function () { $('.bd-row').prop('checked', this.checked); recount(); });
+    $(document).on('change', '.bd-row', recount);
+    recount();
+  });
+</script>
+{% endblock %}

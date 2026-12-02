@@ -228,7 +228,7 @@ class UACESubjectConfigForm(forms.ModelForm):
 
         if uace:
             self.fields["subject"].queryset = (
-                Subject.objects
+                Subject.objects.offered()
                 .filter(level=uace)
                 .order_by("name")
             )

@@ -382,3 +382,65 @@ def scope(model_or_qs, path: str = "school"):
     if not sid:
         return qs
     return qs.filter(**{f"{path}_id": sid})
+
+
+# ---------------------------------------------------------------------------
+# Dropdowns (form querysets) for shared-table models
+# ---------------------------------------------------------------------------
+# Academic years, terms, subjects and papers live in shared tables with a
+# school column. Their managers filter by school while a request runs, but a
+# form's dropdown queryset is often built ONCE, when the server starts (a
+# ModelForm's foreign-key field, or `queryset=AcademicYear.objects.all()` on a
+# form class). At that moment no school is signed in, so the list would hold
+# every school's rows, and showing it would trip the cross-school guard.
+# The fix: every time a form is created, its dropdown querysets for these
+# models are narrowed to the school of the request.
+_SCOPES = {}
+
+
+def register_scope(model, fn):
+    """fn(queryset, school_id) -> queryset limited to what that school may see."""
+    _SCOPES[model] = fn
+
+
+def apply_scope(qs):
+    sid = current_school_id()
+    if not sid or qs is None:
+        return qs
+    fn = _SCOPES.get(qs.model)
+    return fn(qs, sid) if fn else qs
+
+
+_forms_patched = False
+
+
+def patch_form_querysets():
+    global _forms_patched
+    if _forms_patched:
+        return
+    from django.forms import models as form_models
+
+    original = form_models.ModelChoiceField.__deepcopy__
+
+    def __deepcopy__(self, memo):
+        result = original(self, memo)
+        if getattr(result, "queryset", None) is not None and result.queryset.model in _SCOPES:
+            result.queryset = apply_scope(result.queryset)
+        return result
+
+    form_models.ModelChoiceField.__deepcopy__ = __deepcopy__
+    _forms_patched = True
+
+
+def register_default_scopes():
+    from django.db.models import Q
+
+    from mainApp.models.calendar import AcademicYear, Term
+    from mainApp.models.subject_models import Paper, Subject
+
+    register_scope(AcademicYear, lambda qs, sid: qs.filter(Q(school_id=sid) | Q(school__isnull=True)))
+    register_scope(Term, lambda qs, sid: qs.filter(
+        Q(academic_year__school_id=sid) | Q(academic_year__school__isnull=True)))
+    register_scope(Subject, lambda qs, sid: qs.filter(Q(school_id=sid) | Q(school__isnull=True)))
+    register_scope(Paper, lambda qs, sid: qs.filter(
+        Q(subject__school_id=sid) | Q(subject__school__isnull=True)))

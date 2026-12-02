@@ -66,7 +66,7 @@ def school_dashboard(school, today=None):
     from mainApp.models.calendar import Term
 
     today = today or timezone.localdate()
-    term = getattr(school, "current_term", None) or Term.objects.filter(is_current=True).order_by("-id").first()
+    term = getattr(school, "current_term", None) or Term.objects.for_school(school).filter(is_current=True).order_by("-id").first()
 
     data = {"term": term}
     data.update(_safe(lambda: _students_block(school, today), {}))
@@ -241,7 +241,7 @@ def bursar_dashboard(school, today=None):
     from mainApp.models.calendar import Term
 
     today = today or timezone.localdate()
-    term = getattr(school, "current_term", None) or Term.objects.filter(is_current=True).order_by("-id").first()
+    term = getattr(school, "current_term", None) or Term.objects.for_school(school).filter(is_current=True).order_by("-id").first()
 
     data = {"term": term}
     data["fees"] = _safe(lambda: _fees_block(school, term, today), None)

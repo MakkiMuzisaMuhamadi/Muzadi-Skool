@@ -1,52 +1,68 @@
 {% extends "dashboard/base.html" %}
 
 {% block content %}
-<div class="page-header mb-3 d-flex align-items-center justify-content-between">
-  <div>
+<div class="page-header mb-3 d-flex align-items-center justify-content-between flex-wrap">
+  <div class="mb-2">
     <h3 class="page-title mb-0"><i class="fas fa-book-open"></i> {{ subject.name }}</h3>
-    <small class="text-muted">{{ subject.code }} • Level: {{ subject.level }}</small>
+    <small class="text-muted">{{ subject.code }} &middot; {{ subject.level }}</small>
   </div>
-
-  <div>
-    <a href="{% url 'paper_create' subject.id %}" class="btn btn-outline-success btn-sm">
-  <i class="fas fa-plus mr-1"></i> Add Paper
-</a>
-
-<a href="{% url 'subject_edit' subject.id %}" class="btn btn-outline-success btn-sm">
-  <i class="fas fa-edit mr-1"></i> Edit Subject
-</a>
-
-    <a href="{% url 'subject_list' %}" class="btn btn-outline-success btn-sm">
-      <i class="fas fa-arrow-left mr-1"></i> Back
-    </a>
+  <div class="mb-2">
+    {% if can_manage %}
+      {% if subject.level.code != "PLE" %}
+      <a href="{% url 'paper_create' subject.id %}" class="btn btn-outline-success btn-sm"><i class="fas fa-plus mr-1"></i> Add paper</a>
+      {% endif %}
+      <a href="{% url 'subject_edit' subject.id %}" class="btn btn-outline-success btn-sm"><i class="fas fa-edit mr-1"></i> Edit</a>
+      <a href="{% url 'subject_delete' subject.id %}" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash mr-1"></i> Delete</a>
+    {% elif school %}
+      <form method="post" action="{% url 'subject_remove' subject.id %}" class="d-inline"
+            onsubmit="return confirm('Remove {{ subject.name|escapejs }} from your school\'s subjects?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary btn-sm" {% if usage_text %}disabled title="In use: {{ usage_text }}"{% endif %}>
+          <i class="fas fa-minus-circle mr-1"></i> Remove from our subjects
+        </button>
+      </form>
+    {% endif %}
+    <a href="{% url 'subject_list' %}" class="btn btn-light btn-sm"><i class="fas fa-arrow-left mr-1"></i> Back</a>
   </div>
 </div>
+
+{% if not can_manage %}
+  <div class="alert alert-light border small">
+    <i class="fas fa-lock mr-1 text-muted"></i>
+    This is a <strong>standard subject</strong> shared by all schools, so its details and papers are managed by Muzadi.
+    {% if usage_text %}It is in use at your school ({{ usage_text }}).{% endif %}
+  </div>
+{% endif %}
 
 <div class="card mb-3">
   <div class="card-body">
     <div class="d-flex flex-wrap">
+      {% if subject.school_id %}<span class="badge badge-warning mr-2 mb-2">Our own subject</span>
+      {% else %}<span class="badge badge-light border mr-2 mb-2">Standard subject</span>{% endif %}
       <span class="badge badge-light border mr-2 mb-2">Short: {{ subject.short_name }}</span>
+      {% if subject.is_optional %}<span class="badge badge-info mr-2 mb-2">Optional</span>
+      {% else %}<span class="badge badge-primary mr-2 mb-2">Core / compulsory</span>{% endif %}
       {% if subject.is_major %}<span class="badge badge-primary mr-2 mb-2">Major</span>{% endif %}
-      {% if subject.is_optional %}<span class="badge badge-info mr-2 mb-2">Optional</span>{% endif %}
       {% if subject.is_language %}<span class="badge badge-warning mr-2 mb-2">Language</span>{% endif %}
       {% if subject.is_Religion %}<span class="badge badge-success mr-2 mb-2">Religion</span>{% endif %}
+      {% if subject.level.code == "PLE" %}
+        {% if subject.include_in_aggregate %}<span class="badge badge-dark mr-2 mb-2">Counts in aggregates</span>
+        {% else %}<span class="badge badge-light border mr-2 mb-2">Not in aggregates</span>{% endif %}
+      {% endif %}
+      {% if school_count is not None %}<span class="badge badge-light border mr-2 mb-2">Taught at {{ school_count }} school{{ school_count|pluralize }}</span>{% endif %}
     </div>
   </div>
 </div>
 
+{% if subject.level.code != "PLE" %}
 <div class="card">
   <div class="card-body table-responsive">
     <h5 class="mb-3"><i class="fas fa-file-alt mr-2"></i> Papers</h5>
-
-    <table class="table table-sm table-bordered">
+    <table class="table table-sm table-bordered mb-0">
       <thead class="thead-light">
         <tr>
-          <th>Order</th>
-          <th>Paper Code</th>
-          <th>Paper Name</th>
-          <th>Max Marks</th>
-          <th>Compulsory</th>
-          <th style="width:160px;">Actions</th>
+          <th>Order</th><th>Paper code</th><th>Paper name</th><th>Max marks</th><th>Compulsory</th>
+          {% if can_manage %}<th style="width:110px;">Actions</th>{% endif %}
         </tr>
       </thead>
       <tbody>
@@ -56,27 +72,20 @@
             <td>{{ p.paper_code }}</td>
             <td>{{ p.paper_name }}</td>
             <td>{{ p.max_marks }}</td>
+            <td>{% if p.compulsory %}<span class="badge badge-success">Yes</span>{% else %}<span class="badge badge-secondary">No</span>{% endif %}</td>
+            {% if can_manage %}
             <td>
-              {% if p.compulsory %}
-                <span class="badge badge-success">Yes</span>
-              {% else %}
-                <span class="badge badge-secondary">No</span>
-              {% endif %}
+              <a href="{% url 'paper_edit' p.id %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-edit"></i></a>
+              <a href="{% url 'paper_delete' p.id %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></a>
             </td>
-            <td>
-              <a href="{% url 'paper_edit' p.id %}" class="btn btn-sm btn-outline-primary">
-                <i class="fas fa-edit"></i>
-              </a>
-              <a href="{% url 'paper_delete' p.id %}" class="btn btn-sm btn-outline-danger">
-                <i class="fas fa-trash"></i>
-              </a>
-            </td>
+            {% endif %}
           </tr>
         {% empty %}
-          <tr><td colspan="6" class="text-center text-muted">No papers added for this subject.</td></tr>
+          <tr><td colspan="6" class="text-center text-muted">No papers yet.</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
+{% endif %}
 {% endblock %}

@@ -17,7 +17,9 @@ from weasyprint import HTML
 from mainApp.decorators import role_required
 from mainApp.fee_services import (
     FeePaymentError,
+    apply_bulk_discount,
     approve_adjustment,
+    bulk_discount_candidates,
     clearance_queryset,
     create_bulk_manual_charges,
     create_manual_student_charge,
@@ -37,6 +39,7 @@ from mainApp.fee_services import (
 from mainApp.forms.fees_forms import (
     AdjustmentDecisionForm,
     AdjustmentReversalForm,
+    BulkDiscountForm,
     BulkManualChargeForm,
     DefaulterReminderForm,
     FeeCategoryForm,
@@ -545,6 +548,64 @@ def bulk_manual_charge_create(request):
                                   f"{r['skipped_count']}.")
         return redirect("manual_charge_list")
     return render(request, "dashboard/fees/bulk_manual_charge_form.html", {"form": form, "title": "Bulk Class/Stream Charge"})
+
+
+@login_required
+@role_required(FEE_STAFF)
+def fee_bulk_discount(request):
+    """
+    Discount many students at once: pick class/stream, term and fee, enter a % or an amount,
+    check the list (untick anyone who should not get it) and apply.
+    """
+    school = _school_from_user(request)
+    data = request.POST if request.method == "POST" else (request.GET if request.GET.get("term") else None)
+    form = BulkDiscountForm(data, school=school)
+
+    rows, totals = None, None
+    if data is not None and form.is_valid():
+        cd = form.cleaned_data
+        rows = bulk_discount_candidates(
+            school=school, term=cd["term"], fee_category=cd["fee_category"], class_ref=cd["class_ref"],
+            stream=cd.get("stream"), mode=cd["discount_type"], value=cd["value"])
+
+        if request.method == "POST":
+            allowed = {r["charge"].pk for r in rows if r["can_apply"]}
+            chosen = {int(x) for x in request.POST.getlist("charge_ids") if str(x).isdigit()} & allowed
+            if not chosen:
+                messages.warning(request, "Tick at least one student to give the discount to.")
+            else:
+                try:
+                    r = apply_bulk_discount(school=school, charge_ids=chosen, mode=cd["discount_type"],
+                                            value=cd["value"], reason=cd["reason"], user=request.user)
+                except FeePaymentError as exc:
+                    messages.error(request, _errors(exc))
+                else:
+                    if r["applied"]:
+                        messages.success(request, f"Discount given to {r['applied']} student(s).")
+                    if r["pending"]:
+                        messages.info(request, f"{r['pending']} discount(s) are above your limit and are "
+                                               f"waiting for an admin to approve them (Discount Approvals).")
+                    if r["skipped"]:
+                        messages.warning(request, f"{r['skipped']} student(s) skipped. " + " ".join(r["errors"][:5]))
+                    query = request.POST.copy()
+                    for key in ("csrfmiddlewaretoken", "charge_ids"):
+                        query.pop(key, None)
+                    return redirect(f"{reverse('fee_bulk_discount')}?{query.urlencode()}")
+
+        selectable = [r for r in rows if r["can_apply"]]
+        totals = {
+            "students": len(rows),
+            "selectable": len(selectable),
+            "selected": sum(1 for r in rows if r["selected"]),
+            "discount": sum((r["discount"] for r in rows if r["selected"]), Decimal("0")),
+            "already": sum(1 for r in rows if r["already_discounted"]),
+        }
+
+    return render(request, "dashboard/fees/bulk_discount.html", {
+        "form": form, "rows": rows, "totals": totals, "title": "Bulk Discount",
+        "is_admin": _is_admin(request),
+        "threshold": FeeCollectionSetting.for_school(school).waiver_approval_threshold if school else None,
+    })
 
 
 @login_required

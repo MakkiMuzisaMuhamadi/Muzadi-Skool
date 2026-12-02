@@ -10,7 +10,7 @@
         </h3>
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'login' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
                 <li class="breadcrumb-item"><a href="{% url 'academic_calendar' %}">Academic Calendar</a></li>
                 <li class="breadcrumb-item"><a href="{% url 'academic_year_list' %}">Academic Years</a></li>
                 <li class="breadcrumb-item active" aria-current="page">
@@ -42,49 +42,53 @@
                         </div>
                         {% endif %}
                         
+                        {% if form.school %}
+                        <div class="form-group">
+                            <label for="{{ form.school.id_for_label }}">School *</label>
+                            {{ form.school }}
+                        </div>
+                        {% endif %}
+
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="id_year">Academic Year *</label>
-                                    <input type="text" class="form-control" id="id_year" name="year" 
-                                           value="{{ form.year.value|default:'' }}" 
-                                           placeholder="e.g., 2024/2025" required>
-                                    <small class="form-text text-muted">Format: YYYY/YYYY</small>
+                                    <label for="{{ form.year.id_for_label }}">Academic Year *</label>
+                                    {{ form.year }}
+                                    <small class="form-text text-muted">e.g. <code>2027</code> (Feb - Dec) or <code>2027/2028</code></small>
                                 </div>
                             </div>
-                            
-                            <div class="col-md-3">
+                            <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="id_start_date">Start Date *</label>
-                                    <input type="date" class="form-control" id="id_start_date" name="start_date" 
-                                           value="{{ form.start_date.value|date:'Y-m-d'|default:'' }}" required>
+                                    <label for="{{ form.start_date.id_for_label }}">Start date</label>
+                                    {{ form.start_date }}
+                                    <small class="form-text text-muted">Empty = first day of Term 1</small>
                                 </div>
                             </div>
-                            
-                            <div class="col-md-3">
+                            <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="id_end_date">End Date *</label>
-                                    <input type="date" class="form-control" id="id_end_date" name="end_date" 
-                                           value="{{ form.end_date.value|date:'Y-m-d'|default:'' }}" required>
+                                    <label for="{{ form.end_date.id_for_label }}">End date</label>
+                                    {{ form.end_date }}
+                                    <small class="form-text text-muted">Empty = last day of Term 3</small>
                                 </div>
                             </div>
                         </div>
-                        
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="form-check">
-                                    <input type="checkbox" class="form-check-input" id="id_is_active" 
-                                           name="is_active" {% if form.is_active.value %}checked{% endif %}>
-                                    <label class="form-check-label" for="id_is_active">
-                                        Set as active academic year
-                                    </label>
-                                    <small class="form-text text-muted">
-                                        Only one academic year can be active at a time.
-                                    </small>
-                                </div>
-                            </div>
+
+                        {% if form.create_terms %}
+                        <div class="form-check mb-2">
+                            <input type="checkbox" class="form-check-input" id="{{ form.create_terms.id_for_label }}"
+                                   name="{{ form.create_terms.html_name }}" {% if form.create_terms.value %}checked{% endif %}>
+                            <label class="form-check-label" for="{{ form.create_terms.id_for_label }}">{{ form.create_terms.label }}</label>
+                            <small class="form-text text-muted">{{ form.create_terms.help_text }}</small>
                         </div>
-                        
+                        {% endif %}
+
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="{{ form.is_active.id_for_label }}"
+                                   name="{{ form.is_active.html_name }}" {% if form.is_active.value %}checked{% endif %}>
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
+                            <small class="form-text text-muted">Your school has one current year; pages open on it by default.</small>
+                        </div>
+
                         <div class="row mt-4">
                             <div class="col-md-12">
                                 <button type="submit" class="btn btn-outline-success">
@@ -116,8 +120,8 @@
                     <i class="fas fa-lightbulb mr-2"></i>Tips
                 </h6>
                 <ul class="small mb-0 pl-2">
-                    <li class="mb-1">Format: <code>2024/2025</code></li>
-                    <li class="mb-1">Start: January <small class="text-muted">(typically)</small></li>
+                    <li class="mb-1">Format: <code>2027</code> or <code>2027/2028</code></li>
+                    <li class="mb-1">Term 1, 2 and 3 are added for you; edit their dates on the calendar</li>
                     <li class="mb-1">End: December of next year</li>
                     <li class="mb-1">Avoid overlapping academic years</li>
                     <li>Add terms & holidays after creation</li>

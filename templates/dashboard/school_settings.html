@@ -1,0 +1,167 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+  .ss-preview { border: 1px solid #C9D9E8; border-radius: 6px; padding: 14px; background: #fff; }
+  .ss-preview-head { display: flex; align-items: center; gap: 14px; }
+  .ss-preview-logo { width: 72px; height: 72px; object-fit: contain; flex: 0 0 72px; }
+  .ss-preview-logo-empty { width: 72px; height: 72px; flex: 0 0 72px; border: 1px dashed #bbb;
+    border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #999; font-size: 11px; text-align: center; }
+  .ss-preview-name { font-weight: 700; font-size: 1.1rem; color: #0B4F8A; text-transform: uppercase; line-height: 1.2; }
+  .ss-preview-motto { font-style: italic; font-size: .85rem; color: #555; }
+  .ss-preview-contacts { font-size: .8rem; color: #333; margin-top: 4px; }
+  .ss-current-logo { max-width: 110px; max-height: 110px; object-fit: contain; border: 1px solid #eee; padding: 4px; border-radius: 4px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h3 class="page-title"><i class="fas fa-school mr-2"></i>School Settings</h3>
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+      <li class="breadcrumb-item active" aria-current="page">School Settings</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="row">
+  <!-- Form -->
+  <div class="col-lg-7 grid-margin">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">School details</h4>
+        <p class="card-description">
+          These details appear on report cards, fee receipts, the login page and at the top of every page.
+        </p>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <h6 class="text-muted text-uppercase small mt-2 mb-3">Name</h6>
+          <div class="form-row">
+            {% for field in form %}{% if field.name == "name" or field.name == "short_name" %}
+            <div class="form-group {% if field.name == 'name' %}col-md-7{% else %}col-md-5{% endif %}">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
+              {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            {% endif %}{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.moto.id_for_label }}">{{ form.moto.label }}</label>
+            {{ form.moto }}
+            {% if form.moto.help_text %}<small class="form-text text-muted">{{ form.moto.help_text }}</small>{% endif %}
+            {% for e in form.moto.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+
+          <h6 class="text-muted text-uppercase small mt-4 mb-3">Logo</h6>
+          <div class="form-group">
+            <div class="d-flex align-items-start">
+              {% if school_obj.logo %}
+                <img src="{{ school_obj.logo.url }}" alt="Current logo" class="ss-current-logo mr-3">
+              {% endif %}
+              <div class="flex-grow-1">
+                <label for="{{ form.logo.id_for_label }}">{{ form.logo.label }}</label>
+                {{ form.logo }}
+                {% if form.logo.help_text %}<small class="form-text text-muted">{{ form.logo.help_text }}</small>{% endif %}
+                {% for e in form.logo.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <h6 class="text-muted text-uppercase small mt-4 mb-3">Contacts</h6>
+          <div class="form-row">
+            {% for field in form %}{% if field.name == "contact_phone" or field.name == "contact_email" or field.name == "website" %}
+            <div class="form-group col-md-{% if field.name == 'website' %}12{% else %}6{% endif %}">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
+              {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            {% endif %}{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
+            {{ form.address }}
+            {% if form.address.help_text %}<small class="form-text text-muted">{{ form.address.help_text }}</small>{% endif %}
+            {% for e in form.address.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+
+          <div class="mt-4">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Save changes</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-light">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview + report card options -->
+  <div class="col-lg-5 grid-margin">
+    <div class="card mb-4">
+      <div class="card-body">
+        <h4 class="card-title">How the report card top looks</h4>
+        <p class="card-description">Saved details. Save the form to update this.</p>
+        <div class="ss-preview">
+          <div class="ss-preview-head">
+            {% if school_obj.logo %}
+              <img src="{{ school_obj.logo.url }}" alt="Logo" class="ss-preview-logo">
+            {% else %}
+              <div class="ss-preview-logo-empty">No logo yet</div>
+            {% endif %}
+            <div>
+              <div class="ss-preview-name">{{ school_obj.name }}</div>
+              {% if school_obj.moto %}<div class="ss-preview-motto">{{ school_obj.moto }}</div>{% endif %}
+              <div class="ss-preview-contacts">
+                {% if school_obj.address %}{{ school_obj.address }}<br>{% endif %}
+                {% if school_obj.contact_phone %}Tel: {{ school_obj.contact_phone }}{% endif %}
+                {% if school_obj.contact_email %}<br>E-mail: {{ school_obj.contact_email }}{% endif %}
+                {% if school_obj.website %}&nbsp;&nbsp; Website: {{ school_obj.website }}{% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% if not school_obj.logo or not school_obj.contact_phone %}
+          <div class="alert alert-warning small mt-3 mb-0">
+            <i class="fas fa-exclamation-triangle mr-1"></i>
+            Add {% if not school_obj.logo %}a logo{% endif %}{% if not school_obj.logo and not school_obj.contact_phone %} and {% endif %}{% if not school_obj.contact_phone %}a phone number{% endif %} so report cards and receipts look complete.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">What shows on report cards</h4>
+        <p class="card-description">
+          Each report card design decides which details to print (logo, motto, address, phone, email, website),
+          its colours, titles, sections and signatures.
+        </p>
+        {% if active_templates %}
+          <ul class="list-unstyled mb-3">
+            {% for t in active_templates %}
+            <li class="d-flex justify-content-between align-items-center border-bottom py-2">
+              <span><span class="badge badge-info mr-2">{{ t.level }}</span>{{ t.name }}</span>
+              <a href="{% url 'report_template_edit' t.pk %}" class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-sliders-h mr-1"></i> Edit
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small">No active report card design yet.</p>
+        {% endif %}
+        <a href="{% url 'report_template_list' %}" class="btn btn-sm btn-light">
+          <i class="fas fa-file-alt mr-1"></i> All report card designs
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

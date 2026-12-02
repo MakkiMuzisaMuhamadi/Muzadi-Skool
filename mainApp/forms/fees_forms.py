@@ -673,3 +673,36 @@ class DefaulterReminderForm(forms.Form):
                 "Kindly clear it. {school}",
         widget=forms.Textarea(attrs={"class": BOOTSTRAP_TEXTAREA, "rows": 3}),
         help_text="You can use {parent}, {student}, {balance} and {school}.")
+
+
+class BulkDiscountForm(BulkManualChargeForm):
+    """Pick a class (or stream), a fee and a term, then a percentage or a fixed amount."""
+    MODE_CHOICES = [
+        ("PERCENT", "Percentage of the fee (%)"),
+        ("FIXED", "Fixed amount (UGX)"),
+    ]
+    discount_type = forms.ChoiceField(
+        choices=MODE_CHOICES, initial="PERCENT",
+        widget=forms.Select(attrs={"class": BOOTSTRAP_SELECT, "id": "id_discount_type"}))
+    value = forms.DecimalField(
+        min_value=0.01, decimal_places=2, max_digits=12, label="Discount",
+        widget=forms.NumberInput(attrs={"class": BOOTSTRAP_INPUT, "step": "0.01", "min": "0",
+                                        "placeholder": "e.g. 10 for 10%, or 50000"}))
+    reason = forms.CharField(
+        max_length=255,
+        widget=forms.TextInput(attrs={"class": BOOTSTRAP_INPUT,
+                                      "placeholder": "e.g. Staff children 2026, Sibling discount"}))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("amount", "description", "notes", "skip_if_same_description_exists"):
+            self.fields.pop(name, None)
+        self.fields["class_ref"].label = "Class"
+        self.fields["fee_category"].label = "Fee"
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("discount_type") == "PERCENT" and cleaned.get("value") is not None \
+                and cleaned["value"] > 100:
+            self.add_error("value", "A percentage cannot be more than 100.")
+        return cleaned

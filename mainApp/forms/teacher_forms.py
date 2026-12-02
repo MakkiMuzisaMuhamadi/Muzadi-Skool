@@ -89,7 +89,7 @@ class TeacherDraftAllocationForm(BootstrapMixin, forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["class_ref"].queryset = scope(Class.objects.all()).select_related("level").order_by("level__order", "name")
         self.fields["stream"].queryset = scope(Stream.objects.all(), "class_ref__school")
-        self.fields["subject"].queryset = Subject.objects.all().order_by("name")
+        self.fields["subject"].queryset = Subject.objects.offered().order_by("name")
         self.fields["papers"].queryset = Paper.objects.all()
         self.fields["class_ref"].required = False
         self.fields["subject"].required = False
@@ -217,7 +217,7 @@ class TeacherTeachingAllocationForm(BootstrapMixin, forms.ModelForm):
             self.fields["academic_year"].initial = current_academic_year()
         self.fields["class_ref"].queryset = scope(Class.objects.all()).select_related("level").order_by("level__order", "name")
         self.fields["stream"].queryset = scope(Stream.objects.all(), "class_ref__school")
-        self.fields["subject"].queryset = Subject.objects.all().order_by("name")
+        self.fields["subject"].queryset = Subject.objects.offered().order_by("name")
         self.fields["papers"].queryset = Paper.objects.all()
         self._style()
 

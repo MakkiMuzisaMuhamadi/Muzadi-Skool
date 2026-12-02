@@ -21,6 +21,9 @@ class MainappConfig(AppConfig):
 
         from mainApp import tenancy
         tenancy.connect_guard()
+        # Form dropdowns of years/terms/subjects/papers only list the school's own rows.
+        tenancy.register_default_scopes()
+        tenancy.patch_form_querysets()
 
         # Platform signals (new school -> subscription + messaging account)
         from mainApp import platform_signals  # noqa: F401

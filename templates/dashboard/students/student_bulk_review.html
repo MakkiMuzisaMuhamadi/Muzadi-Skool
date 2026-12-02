@@ -6,7 +6,7 @@
     <h3 class="page-title mb-0"><i class="fas fa-tasks text-primary"></i> Review Import</h3>
     <small class="text-muted">
       {{ batch.title }}
-      {% if batch.current_class %} &middot; Class: {{ batch.current_class.name }}{% if batch.stream %} / {{ batch.stream.name }}{% endif %}{% else %} &middot; Classes from the file{% endif %}
+      &middot; <strong>{{ batch.placement_label }}</strong>
       &middot; <span class="badge badge-secondary">{{ batch.get_status_display }}</span>
     </small>
   </div>
@@ -66,6 +66,15 @@
 {% endif %}
 
 {% if not batch.is_busy and batch.status != "MAPPING" %}
+<div class="alert alert-info py-2 small">
+  <i class="fas fa-school mr-1"></i>
+  {% if batch.is_one_class %}
+    <strong>Placement:</strong> every learner goes into {{ batch.current_class.name }}{% if batch.stream %} / {{ batch.stream.name }}{% else %} (stream from the file, if any){% endif %}.
+    Rows where the file names a different class are listed under <em>Warnings</em>.
+  {% else %}
+    <strong>Placement:</strong> each learner goes into the class{% if batch.column_mapping.stream_name %} and stream{% endif %} in their row of the file.
+  {% endif %}
+</div>
 <div class="row mb-3">
   <div class="col-6 col-md-2 mb-2"><div class="card h-100"><div class="card-body py-2">
     <div class="small text-muted">Rows</div><div class="h4 mb-0">{{ batch.total_rows }}</div></div></div></div>

@@ -9,8 +9,12 @@
     <tr><th>Starting password</th><td><code>{{ password }}</code></td></tr>
     <tr><th>Free trial until</th><td>{{ school.subscription.trial_ends_on|date:"j M Y" }}</td></tr>
   </table>
-  <p class="text-muted small mb-1">After signing in, the admin sees a setup checklist: academic year &amp; term, classes, streams, teachers, students, subject allocation, fees and parent logins.</p>
-  <p class="text-muted small">Subjects and academic years are shared by all schools and are already there.</p>
+  {% if classes_created %}
+    <p class="mb-1"><i class="fas fa-chalkboard text-success mr-1"></i>
+      Classes created: {% for c in classes_created %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+  {% endif %}
+  <p class="text-muted small mb-1">After signing in, the admin sees a setup checklist: academic year &amp; term, streams, subjects (Subjects &gt; Import subjects), teachers, students, subject allocation, fees and parent logins.</p>
+  <p class="text-muted small">Academic years are shared by all schools and are already there.</p>
   <a href="{% url 'platform_school_detail' school.pk %}" class="btn btn-primary">Open school settings</a>
   <a href="{% url 'platform_dashboard' %}" class="btn btn-light">Back to all schools</a>
 </div></div>

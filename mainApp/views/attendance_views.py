@@ -512,7 +512,7 @@ def attendance_history(request):
         "sessions": page.object_list,
         "query": query.urlencode(),
         "classes": Class.objects.filter(school=school).order_by("name"),
-        "subjects": Subject.objects.filter(level__in=school.level.all()).distinct().order_by("name"),
+        "subjects": Subject.objects.offered(school).filter(level__in=school.level.all()).distinct().order_by("name"),
         "methods": ATTENDANCE_METHOD,
         "f": {
             "date_from": g.get("date_from", ""),
